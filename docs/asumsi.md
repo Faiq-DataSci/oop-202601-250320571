@@ -26,6 +26,22 @@ Salin setiap pertanyaan ambigu (nomor 1 sampai 7) ke sini dan jawab. Contoh:
 - Dampak ke kode: `JadwalPeminjaman.bentrok(Peminjaman)` memakai perbandingan `baru.getMulai().isBefore(p.getSelesai()) && baru.getSelesai().isAfter(p.getMulai())`.
 - Tes yang membuktikan: `BatasBentrokTest.selesaiSamaDenganMulai`.
 
+## A-03: status DIAJUKAN dalam kuota laptop
+
+- Pertanyaan: Apakah peminjaman berstatus DIAJUKAN dihitung dalam kuota laptop?
+- Keputusan: Tidak dihitung dalam kuota.
+- Alasan: Status DIAJUKAN baru sebatas permohonan yang belum disetujui petugas/admin. Kuota laptop bertujuan membatasi jumlah fisik aset aktif yang sedang dipegang atau dijatahkan untuk peminjam, yaitu peminjaman berstatus DISETUJUI atau DIPINJAM.
+- Dampak ke kode: `JadwalPeminjaman.ajukan(Peminjaman)` hanya menghitung peminjaman laptop peminjam yang berstatus `DISETUJUI` atau `DIPINJAM`.
+- Tes yang membuktikan: `StatusDanKuotaTest.diajukanTidakDihitungDalamKuotaLaptop`.
+
+## A-04: status DITOLAK dan DIBATALKAN pada jadwal
+
+- Pertanyaan: Apakah peminjaman berstatus DITOLAK atau DIBATALKAN masih menempati jadwal?
+- Keputusan: Tidak menempati jadwal (tidak dianggap bentrok).
+- Alasan: Peminjaman yang ditolak atau dibatalkan berarti aset tidak jadi digunakan oleh peminjam pada slot waktu tersebut, sehingga jadwal harus dibebaskan agar aset dapat dipinjam oleh pihak lain.
+- Dampak ke kode: `JadwalPeminjaman.bentrok(Peminjaman)` mengabaikan data peminjaman yang berstatus `DITOLAK` atau `DIBATALKAN`.
+- Tes yang membuktikan: `StatusDanKuotaTest.peminjamanDitolakAtauDibatalkanTidakBentrok`.
+
 ## Asumsi lain
 
 Tambahkan di sini keputusan lain yang Anda ambil: rumus denda progresif, perubahan skema database, format error API, dan seterusnya.
