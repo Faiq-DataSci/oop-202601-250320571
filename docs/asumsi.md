@@ -53,3 +53,19 @@ Tambahkan di sini keputusan lain yang Anda ambil: rumus denda progresif, perubah
 - Alasan: tetap sederhana, tidak pernah lebih murah dari flat, dan pada hari ke-30 sudah 40% lebih mahal sehingga keterlambatan panjang terasa lebih berat.
 - Dampak ke kode: `DendaProgresif.hitung(Aset, int)`.
 - Tes yang membuktikan: `Minggu05AbstraksiTest.dendaProgresifMemenuhiSyaratMinimal`.
+
+## A-05: pemetaan hierarki aset ke satu tabel
+
+- Pertanyaan: bagaimana cara memetakan hierarki `Aset` (`Ruang`, `Laptop`, `AlatLab`) ke tabel relasional di PostgreSQL?
+- Keputusan: tetap memakai satu tabel `aset` sesuai `sql/schema.sql` bawaan (single-table inheritance) tanpa mengubah skema. Kolom `jenis` dipakai sebagai penanda jenis subclass, sedangkan kolom khusus milik jenis lain diisi `NULL`.
+- Alasan: jumlah jenis aset hanya tiga dan atribut khususnya sedikit, jadi satu tabel jauh lebih sederhana, tidak perlu `JOIN` saat membaca daftar aset, dan langsung cocok dengan `sql/schema.sql` serta pembersihan tabel di tes dosen.
+- Dampak ke kode: `JdbcAsetDAO.simpan(Aset)` mengisi kolom sesuai `instanceof` dan `setNull` untuk kolom jenis lain; `JdbcAsetDAO.petakanBaris(ResultSet)` membaca kolom sesuai `JenisAset` lalu membuat objek lewat `AsetFactory.buat(...)` diikuti `setStatus` dan `setKondisi`.
+- Tes yang membuktikan: `DaoAsumsiTest.simpanDanBacaAlatLabDalamSatuTabel`, `Minggu11DaoTest.simpanLaluCariRuang`, `Minggu11DaoTest.simpanLaluCariLaptop`.
+
+## A-06: penanganan peminjam di JdbcPeminjamanDAO
+
+- Pertanyaan: bagaimana `JdbcPeminjamanDAO.simpan` menangani data `Peminjam` yang belum ada di tabel `peminjam`, dan bagaimana `cariById` memuat data peminjam?
+- Keputusan: saat `simpan(Peminjaman)`, DAO mengecek keberadaan aset dulu lewat `asetDao.cariByKode(...)` (tolak dengan `DataAksesException` bila aset belum ada), lalu menyisipkan peminjam dengan `INSERT INTO peminjam (id, nama) VALUES (?, ?) ON CONFLICT (id) DO NOTHING` sebelum `INSERT` ke `peminjaman`. Saat `cariById`, data peminjam diambil lewat `JOIN` dengan tabel `peminjam`, sedangkan aset dimuat lewat `asetDao.cariByKode(...)`.
+- Alasan: di modul `core` belum ada `PeminjamDAO` khusus, sementara `seed.sql` hanya mengisi `P-01`. Dengan `ON CONFLICT DO NOTHING`, peminjam baru tetap bisa disimpan tanpa menimpa data peminjam yang sudah ada, tetapi aset tetap wajib tersimpan lebih dulu lewat `AsetDAO`. Memakai `JOIN` di `cariById` juga menghemat satu query terpisah ke tabel `peminjam`.
+- Dampak ke kode: `JdbcPeminjamanDAO.simpan(Peminjaman)` dan `JdbcPeminjamanDAO.cariById(String)`.
+- Tes yang membuktikan: `DaoAsumsiTest.simpanPeminjamanDenganPeminjamBaruOtomatisTersimpan`, `DaoAsumsiTest.simpanPeminjamanDenganAsetBelumAdaMelemparDataAksesException`.
