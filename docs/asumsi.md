@@ -69,3 +69,11 @@ Tambahkan di sini keputusan lain yang Anda ambil: rumus denda progresif, perubah
 - Alasan: di modul `core` belum ada `PeminjamDAO` khusus, sementara `seed.sql` hanya mengisi `P-01`. Dengan `ON CONFLICT DO NOTHING`, peminjam baru tetap bisa disimpan tanpa menimpa data peminjam yang sudah ada, tetapi aset tetap wajib tersimpan lebih dulu lewat `AsetDAO`. Memakai `JOIN` di `cariById` juga menghemat satu query terpisah ke tabel `peminjam`.
 - Dampak ke kode: `JdbcPeminjamanDAO.simpan(Peminjaman)` dan `JdbcPeminjamanDAO.cariById(String)`.
 - Tes yang membuktikan: `DaoAsumsiTest.simpanPeminjamanDenganPeminjamBaruOtomatisTersimpan`, `DaoAsumsiTest.simpanPeminjamanDenganAsetBelumAdaMelemparDataAksesException`.
+
+## A-07: pemetaan AsetRequest ke atribut AsetFactory
+
+- Pertanyaan: bagaimana `AsetRequest` dipetakan ke parameter `String... atribut` milik `AsetFactory.buat`, termasuk saat ada atribut yang bernilai `null`?
+- Keputusan: `AsetService.atribut(AsetRequest)` memilih atribut berdasarkan `jenis` lewat `switch`. Untuk `RUANG`, `kapasitas` diubah ke `String` dengan `String.valueOf`; jika `null`, nilai `null` diteruskan apa adanya. Untuk `LAPTOP`, diambil `spesifikasi` dan `nomorInventaris`. Untuk `ALAT_LAB`, diambil `laboratorium` dan `tingkatRisiko`. Atribut milik jenis lain diabaikan. Jika `jenis` bernilai `null`, `atribut` mengembalikan array kosong dan `AsetFactory.buat` yang menolaknya.
+- Alasan: validasi `null`, angka, dan nama enum sudah menjadi tugas `AsetFactory` dan konstruktor model, jadi service tidak perlu mengulang pengecekan yang sama. Array kosong saat `jenis` null aman karena `AsetFactory` memeriksa `jenis` lebih dulu sebelum jumlah atribut. Untuk `kapasitas` null, `String.valueOf` tidak boleh dipanggil langsung karena akan menghasilkan teks `"null"`; karena itu dicek dulu.
+- Dampak ke kode: `AsetService.buat(AsetRequest)` dan `AsetService.atribut(AsetRequest)`.
+- Tes yang membuktikan: `Minggu12AsetApiTest.membuatAsetMengembalikan201DanIsiAset`, `Minggu12AsetApiTest.mengambilAsetYangAda`.
