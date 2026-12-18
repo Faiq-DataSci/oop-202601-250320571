@@ -24,6 +24,10 @@ bash scripts/uji.sh       # jalankan tes minggu 1 sampai minggu aktif
 
 `minggu-aktif.txt` diatur dosen dan ikut terbarui lewat `upstream`. Tes minggu yang belum aktif tidak dijalankan.
 
+## Panduan lengkap dari nol
+
+Jika Anda membutuhkan panduan langkah demi langkah mulai dari instalasi JDK 21, Maven, Git, Docker, PostgreSQL, JDBC, Spring Boot, hingga persiapan UAS, buka **[docs/panduan/README.md](docs/panduan/README.md)**. Seluruh proyek ini dikerjakan secara **individu** dari awal hingga akhir (bukan tugas kelompok).
+
 ## Struktur
 
 ```
