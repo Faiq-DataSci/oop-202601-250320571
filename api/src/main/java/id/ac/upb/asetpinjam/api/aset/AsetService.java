@@ -23,6 +23,9 @@ public class AsetService {
      * Minggu 13: kode yang sudah ada melempar AsetSudahAdaException.
      */
     public AsetResponse buat(AsetRequest permintaan) {
+        if (repository.cariByKode(permintaan.kode()).isPresent()) {
+            throw new AsetSudahAdaException(permintaan.kode());
+        }
         Aset aset = AsetFactory.buat(
                 permintaan.jenis(),
                 permintaan.kode(),

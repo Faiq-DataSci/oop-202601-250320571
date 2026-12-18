@@ -2,6 +2,7 @@ package id.ac.upb.asetpinjam.api.laporan;
 
 import id.ac.upb.asetpinjam.api.aset.AsetRepository;
 import java.util.Map;
+import java.util.stream.Collectors;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -17,12 +18,10 @@ public class LaporanController {
         this.repository = repository;
     }
 
-    /**
-     * TODO minggu 13: jumlah aset per jenis, mis. {"RUANG":2,"LAPTOP":1}. Jenis yang belum punya aset
-     * boleh tidak muncul. Gunakan stream dengan Collectors.groupingBy dan counting.
-     */
+    /** Jumlah aset per jenis, mis. {"RUANG":2,"LAPTOP":1}. */
     @GetMapping("/aset-per-jenis")
     public Map<String, Long> asetPerJenis() {
-        throw new UnsupportedOperationException("TODO minggu 13: LaporanController.asetPerJenis");
+        return repository.semua().stream()
+                .collect(Collectors.groupingBy(a -> a.getJenis().name(), Collectors.counting()));
     }
 }

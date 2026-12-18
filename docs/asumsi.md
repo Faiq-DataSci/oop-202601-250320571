@@ -77,3 +77,11 @@ Tambahkan di sini keputusan lain yang Anda ambil: rumus denda progresif, perubah
 - Alasan: validasi `null`, angka, dan nama enum sudah menjadi tugas `AsetFactory` dan konstruktor model, jadi service tidak perlu mengulang pengecekan yang sama. Array kosong saat `jenis` null aman karena `AsetFactory` memeriksa `jenis` lebih dulu sebelum jumlah atribut. Untuk `kapasitas` null, `String.valueOf` tidak boleh dipanggil langsung karena akan menghasilkan teks `"null"`; karena itu dicek dulu.
 - Dampak ke kode: `AsetService.buat(AsetRequest)` dan `AsetService.atribut(AsetRequest)`.
 - Tes yang membuktikan: `Minggu12AsetApiTest.membuatAsetMengembalikan201DanIsiAset`, `Minggu12AsetApiTest.mengambilAsetYangAda`.
+
+## A-08: batas validasi anotasi dan validasi kondisional
+
+- Pertanyaan: anotasi validasi Jakarta mana yang dipakai untuk atribut `AsetRequest` yang bergantung pada jenis aset?
+- Keputusan: hanya atribut yang wajib untuk semua jenis yang diberi anotasi, yaitu `jenis` dengan `@NotNull` serta `kode` dan `nama` dengan `@NotBlank`. Atribut kondisional (`kapasitas`, `spesifikasi`, `nomorInventaris`, `laboratorium`, `tingkatRisiko`) tidak diberi anotasi dan validasinya tetap diserahkan ke `AsetFactory`/konstruktor model; pelanggarannya dipetakan ke HTTP 400 oleh `GlobalExceptionHandler`.
+- Alasan: `kapasitas` hanya bermakna untuk `RUANG`, sedangkan `spesifikasi`/`nomorInventaris` untuk `LAPTOP` dan `laboratorium`/`tingkatRisiko` untuk `ALAT_LAB`. Jika atribut kondisional diberi `@NotNull` di level field, request jenis lain akan ikut ditolak. Validasi kondisional lewat anotasi kustom akan menduplikasi aturan yang sudah ada di modul `core`.
+- Dampak ke kode: `AsetRequest`, `AsetController.buat` (memakai `@Valid`), dan `GlobalExceptionHandler` (handler `MethodArgumentNotValidException` dan `IllegalArgumentException`).
+- Tes yang membuktikan: `Minggu13LanjutanApiTest.kodeKosongDitolakDenganPesanPerField`, `Minggu13LanjutanApiTest.jenisKosongDitolakDenganPesanPerField`, `Minggu13LanjutanApiTest.aturanDomainYangDilanggarMenjadi400`.
