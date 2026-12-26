@@ -1,0 +1,13 @@
+target/
+core/target/
+api/target/
+.git/
+.github/
+.vscode/
+.env
+*.md
+*.log
+catatan/
+docs/
+scripts/
+sql/
