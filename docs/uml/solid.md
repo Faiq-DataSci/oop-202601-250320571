@@ -5,27 +5,33 @@
 Kelas `Aset` dibuat abstrak dan hanya menyimpan data dasar serta perilaku umum. Perbedaan jenis aset
 ditaruh di subclass `Ruang`, `Laptop`, dan `AlatLab` melalui override `getJenis()` dan
 `hitungDenda(int)`. `KatalogAset` hanya bekerja dengan tipe `Aset`, jadi ketika nanti ada jenis aset
-baru, saya cukup menambah subclass baru tanpa mengubah `Aset` atau `KatalogAset`.
+baru, cukup menambah subclass baru tanpa mengubah `Aset` atau `KatalogAset`.
 
 Prinsip yang sama terlihat pada `AturanDenda`. `DendaFlat` dan `DendaProgresif` adalah dua
-implementasi yang bisa dipakai bergantian tanpa mengubah kode pemanggil. `LayananDenda` menerima
-`AturanDenda` lewat konstruktor, sehingga penambahan aturan denda baru tidak perlu menyentuh
-`LayananDenda`.
+implementasi Strategy yang bisa dipakai bergantian tanpa mengubah `LayananDenda`. Di lapisan API,
+pemilihan strategi lewat `JenisDenda.buatAturan()` saat pengembalian (`PeminjamanService.kembalikan`)
+membuat aturan denda dapat diganti tanpa mengubah alur layanan.
 
 ## 2. Dependency Inversion Principle (DIP)
 
-Modul tingkat tinggi tidak bergantung pada kelas JDBC, tetapi pada interface `AsetDAO` dan
-`PeminjamanDAO`. Implementasi konkretnya adalah `JdbcAsetDAO` dan `JdbcPeminjamanDAO`.
-`JdbcPeminjamanDAO` bahkan menerima `AsetDAO` lewat konstruktor, bukan membuat `JdbcAsetDAO`
-sendiri. Dengan begitu kelas itu hanya tahu kontrak `AsetDAO`.
+Modul tingkat tinggi tidak bergantung pada kelas JDBC konkret:
+- Di modul `core`, `JdbcPeminjamanDAO` menerima interface `AsetDAO` lewat konstruktor, bukan
+  membuat `JdbcAsetDAO` sendiri.
+- Di modul `api`, `AsetService`, `PeminjamanService`, dan `LaporanController` bergantung pada
+  interface `AsetRepository` dan `PeminjamanRepository`. Implementasi `InMemoryAsetRepository` /
+  `InMemoryPeminjamanRepository` dipakai saat tes otomatis tanpa database, sedangkan
+  `JdbcAsetRepository` / `JdbcPeminjamanRepository` aktif melalui anotasi `@Profile("jdbc")` dan
+  `@Primary` saat dijalankan dengan PostgreSQL (misalnya lewat Docker Compose).
 
-Hal serupa ada di `LayananDenda` yang bergantung pada interface `AturanDenda`, bukan pada
-`DendaFlat` atau `DendaProgresif`. Karena ketergantungannya berupa interface, tes bisa menyuntikkan
-implementasi palsu, misalnya lambda `(aset, hari) -> 42L`, tanpa perlu database atau perhitungan
-denda asli. Ini yang membuat `LayananDenda` mudah diuji.
+## 3. Single Responsibility Principle (SRP)
+
+Tanggung jawab tiap lapisan terpisah jelas: `AsetController`, `PeminjamanController`, dan
+`LaporanController` hanya menangani HTTP dan validasi format request; `AsetService` dan
+`PeminjamanService` mengorkestrasi aturan bisnis serta pemanggilan domain (`AsetFactory`,
+`KatalogAset`, `JadwalPeminjaman`, `LayananDenda`); sedangkan `JdbcAsetDAO` dan
+`JdbcPeminjamanDAO` adalah satu-satunya tempat kueri SQL dengan `PreparedStatement`.
 
 ## Catatan Konsistensi
 
-Diagram kelas mengikuti kelas dan method yang benar-benar ada di `core/src/main/java`. Method yang
-masih berupa TODO pada minggu berikutnya tetap digambar sesuai signature-nya, bukan ditambah kelas
-baru yang belum ada di kode.
+Diagram kelas (`class-diagram.mmd`) dan diagram urutan (`sequence-peminjaman.mmd`) telah
+diperbarui agar selaras dengan kode akhir Minggu 14 pada modul `core` maupun modul `api`.

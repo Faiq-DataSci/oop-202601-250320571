@@ -1,0 +1,954 @@
+1. 01-docker-compose-up.png: log terminal `docker compose up --build` yang menampilkan db healthy dan `Started AsetPinjamApplication` (profil `jdbc`).
+
+PS D:\Semester 3\Pemrograman Berbasis Objek\Praktikum\oop-202601-250320571> docker compose down -v 
+[+] down 3/3
+ ✔ Container oop-202601-250320571-api-1 Removed                                                 0.0s
+ ✔ Container oop-202601-250320571-db-1  Removed                                                 0.1s
+ ✔ Network oop-202601-250320571_default Removed                                                 0.3s
+PS D:\Semester 3\Pemrograman Berbasis Objek\Praktikum\oop-202601-250320571> docker compose up --build
+[+] Building 3.9s (21/21) FINISHED                                                                  
+ => [internal] load local bake definitions                                                     0.0s
+ => => reading from stdin 617B                                                                 0.0s
+ => [internal] load build definition from Dockerfile                                           0.0s
+ => => transferring dockerfile: 507B                                                           0.0s
+ => [internal] load metadata for docker.io/library/eclipse-temurin:21-jre                      2.6s
+ => [internal] load metadata for docker.io/library/maven:3-eclipse-temurin-21                  2.6s
+ => [auth] library/maven:pull token for registry-1.docker.io                                   0.0s
+ => [auth] library/eclipse-temurin:pull token for registry-1.docker.io                         0.0s
+ => [internal] load .dockerignore                                                              0.0s
+ => => transferring context: 142B                                                              0.0s
+ => [build 1/8] FROM docker.io/library/maven:3-eclipse-temurin-21@sha256:f730a52ec8fe6a7d1de4  0.0s
+ => => resolve docker.io/library/maven:3-eclipse-temurin-21@sha256:f730a52ec8fe6a7d1de467e7e0  0.0s
+ => [internal] load build context                                                              0.0s
+ => => transferring context: 10.22kB                                                           0.0s
+ => [stage-1 1/3] FROM docker.io/library/eclipse-temurin:21-jre@sha256:29a28010cbba870b62ada5  0.0s
+ => => resolve docker.io/library/eclipse-temurin:21-jre@sha256:29a28010cbba870b62ada5c495c258  0.0s
+ => CACHED [stage-1 2/3] WORKDIR /app                                                          0.0s
+ => CACHED [build 2/8] WORKDIR /src                                                            0.0s
+ => CACHED [build 3/8] COPY pom.xml .                                                          0.0s
+ => CACHED [build 4/8] COPY core/pom.xml core/pom.xml                                          0.0s
+ => CACHED [build 5/8] COPY api/pom.xml api/pom.xml                                            0.0s
+ => CACHED [build 6/8] COPY core/src core/src                                                  0.0s
+ => CACHED [build 7/8] COPY api/src api/src                                                    0.0s
+ => CACHED [build 8/8] RUN mvn -B -ntp -pl api -am package -DskipTests                         0.0s
+ => CACHED [stage-1 3/3] COPY --from=build /src/api/target/*.jar app.jar                       0.0s
+ => exporting to image                                                                         0.1s
+ => => exporting layers                                                                        0.0s
+ => => exporting manifest sha256:7bda0d8b5cbed84bc1471095e9b3f9ebfdc2ba0ccfc26b13e098557d8a29  0.0s
+ => => exporting config sha256:e42d1162388e09a61ddf8c027f03f750e43f122d9b6813ac085feee0aa333b  0.0s
+ => => exporting attestation manifest sha256:fe971cb4c2d89f95c97f9a17b6c6d53751ef1fa1993d8763  0.0s
+ => => exporting manifest list sha256:8743643a26556cf640a92c09e037dca66649f43d32dd37a4a6736ca  0.0s
+ => => naming to docker.io/library/oop-202601-250320571-api:latest                             0.0s
+ => => unpacking to docker.io/library/oop-202601-250320571-api:latest                          0.0s
+ => resolving provenance for metadata file                                                     0.0s
+[+] up 4/4
+ ✔ Image oop-202601-250320571-api       Built                                                   4.2s
+ ✔ Network oop-202601-250320571_default Created                                                 0.0s
+ ✔ Container oop-202601-250320571-db-1  Created                                                 0.2s
+ ✔ Container oop-202601-250320571-api-1 Created                                                 0.1s
+Attaching to api-1, db-1
+Container oop-202601-250320571-db-1 Waiting 
+db-1  | The files belonging to this database system will be owned by user "postgres".
+db-1  | This user must also own the server process.
+db-1  | 
+db-1  | The database cluster will be initialized with locale "en_US.utf8".
+db-1  | The default database encoding has accordingly been set to "UTF8".
+db-1  | The default text search configuration will be set to "english".
+db-1  | 
+db-1  | Data page checksums are disabled.
+db-1  | 
+db-1  | fixing permissions on existing directory /var/lib/postgresql/data ... ok
+db-1  | creating subdirectories ... ok
+db-1  | selecting dynamic shared memory implementation ... posix
+db-1  | selecting default max_connections ... 100
+db-1  | selecting default shared_buffers ... 128MB
+db-1  | selecting default time zone ... Etc/UTC
+db-1  | creating configuration files ... ok
+db-1  | running bootstrap script ... ok
+db-1  | performing post-bootstrap initialization ... ok
+db-1  | initdb: warning: enabling "trust" authentication for local connections
+db-1  | initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+db-1  | syncing data to disk ... ok
+db-1  | 
+db-1  | 
+db-1  | Success. You can now start the database server using:
+db-1  | 
+db-1  |     pg_ctl -D /var/lib/postgresql/data -l logfile start
+db-1  | 
+db-1  | waiting for server to start....2026-12-25 16:49:28.456 UTC [48] LOG:  starting PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+db-1  | 2026-12-25 16:49:28.460 UTC [48] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+db-1  | 2026-12-25 16:49:28.469 UTC [51] LOG:  database system was shut down at 2026-12-25 16:49:28 UTC
+db-1  | 2026-12-25 16:49:28.480 UTC [48] LOG:  database system is ready to accept connections
+db-1  |  done
+db-1  | server started
+db-1  | CREATE DATABASE
+db-1  | 
+db-1  | 
+db-1  | /usr/local/bin/docker-entrypoint.sh: running /docker-entrypoint-initdb.d/01-schema.sql
+db-1  | CREATE TABLE
+db-1  | CREATE TABLE
+db-1  | CREATE TABLE
+db-1  | 
+db-1  | 
+db-1  | /usr/local/bin/docker-entrypoint.sh: running /docker-entrypoint-initdb.d/02-seed.sql
+db-1  | INSERT 0 1
+db-1  | 
+db-1  | 
+db-1  | 2026-12-25 16:49:28.837 UTC [48] LOG:  received fast shutdown request
+db-1  | waiting for server to shut down....2026-12-25 16:49:28.842 UTC [48] LOG:  aborting any active transactions
+db-1  | 2026-12-25 16:49:28.845 UTC [48] LOG:  background worker "logical replication launcher" (PID 54) exited with exit code 1
+db-1  | 2026-12-25 16:49:28.846 UTC [49] LOG:  shutting down
+db-1  | 2026-12-25 16:49:28.849 UTC [49] LOG:  checkpoint starting: shutdown immediate
+db-1  | 2026-12-25 16:49:28.944 UTC [49] LOG:  checkpoint complete: wrote 948 buffers (5.8%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.032 s, sync=0.055 s, total=0.098 s; sync files=309, longest=0.002 s, average=0.001 s; distance=4405 kB, estimate=4405 kB; lsn=0/1951D78, redo lsn=0/1951D78
+db-1  | 2026-12-25 16:49:28.949 UTC [48] LOG:  database system is shut down
+db-1  |  done
+db-1  | server stopped
+db-1  | 
+db-1  | PostgreSQL init process complete; ready for start up.
+db-1  | 
+db-1  | 2026-12-25 16:49:29.101 UTC [1] LOG:  starting PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+db-1  | 2026-12-25 16:49:29.105 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+db-1  | 2026-12-25 16:49:29.105 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+db-1  | 2026-12-25 16:49:29.116 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+db-1  | 2026-12-25 16:49:29.137 UTC [68] LOG:  database system was shut down at 2026-12-25 16:49:28 UTC
+db-1  | 2026-12-25 16:49:29.153 UTC [1] LOG:  database system is ready to accept connections
+Container oop-202601-250320571-db-1 Healthy 
+api-1  | 
+api-1  |   .   ____          _            __ _ _
+api-1  |  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+api-1  | ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+api-1  |  \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+api-1  |   '  |____| .__|_| |_|_| |_\__, | / / / /
+api-1  |  =========|_|==============|___/=/_/_/_/
+api-1  | 
+api-1  |  :: Spring Boot ::               (v3.5.16)
+api-1  | 
+api-1  | 2026-12-25T16:49:34.202Z  INFO 1 --- [asetpinjam-api] [           main] i.a.u.a.api.AsetPinjamApplication        : Starting AsetPinjamApplication v0.1.0 using Java 21.0.13.1 with PID 1 (/app/app.jar started by root in /app)
+api-1  | 2026-12-25T16:49:34.205Z  INFO 1 --- [asetpinjam-api] [           main] i.a.u.a.api.AsetPinjamApplication        : The following 1 profile is active: "jdbc"
+api-1  | 2026-12-25T16:49:35.323Z  INFO 1 --- [asetpinjam-api] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8080 (http)
+api-1  | 2026-12-25T16:49:35.341Z  INFO 1 --- [asetpinjam-api] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+api-1  | 2026-12-25T16:49:35.341Z  INFO 1 --- [asetpinjam-api] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.55]
+api-1  | 2026-12-25T16:49:35.391Z  INFO 1 --- [asetpinjam-api] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+api-1  | 2026-12-25T16:49:35.392Z  INFO 1 --- [asetpinjam-api] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 1123 ms
+api-1  | 2026-12-25T16:49:35.949Z  INFO 1 --- [asetpinjam-api] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8080 (http) with context path '/'
+api-1  | 2026-12-25T16:49:35.970Z  INFO 1 --- [asetpinjam-api] [           main] i.a.u.a.api.AsetPinjamApplication        : Started AsetPinjamApplication in 2.266 seconds (process running for 2.828)
+api-1  | 2026-12-25T16:49:36.884Z  INFO 1 --- [asetpinjam-api] [nio-8080-exec-2] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+api-1  | 2026-12-25T16:49:36.884Z  INFO 1 --- [asetpinjam-api] [nio-8080-exec-2] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+api-1  | 2026-12-25T16:49:36.887Z  INFO 1 --- [asetpinjam-api] [nio-8080-exec-2] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+api-1  | 2026-12-25T16:49:37.781Z  INFO 1 --- [asetpinjam-api] [nio-8080-exec-4] o.springdoc.api.AbstractOpenApiResource  : Init duration for springdoc-openapi is: 532 ms
+api-1  | 2026-12-25T16:50:26.831Z  INFO 1 --- [asetpinjam-api] [nio-8080-exec-3] o.springdoc.api.AbstractOpenApiResource  : Init duration for springdoc-openapi is: 272 ms
+db-1   | 2026-12-25 16:54:29.143 UTC [66] LOG:  checkpoint starting: time
+db-1   | 2026-12-25 16:54:34.102 UTC [66] LOG:  checkpoint complete: wrote 52 buffers (0.3%); 0 WAL file(s) added, 0 removed, 0 recycled; write=4.935 s, sync=0.009 s, total=4.960 s; sync files=17, longest=0.006 s, average=0.001 s; distance=252 kB, estimate=252 kB; lsn=0/1991148, redo lsn=0/1991110
+db-1   | 2026-12-25 16:59:29.203 UTC [66] LOG:  checkpoint starting: time
+
+
+db-1   | 2026-12-25 16:59:29.429 UTC [66] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.204 s, sync=0.006 s, total=0.227 s; sync files=3, longest=0.004 s, average=0.002 s; distance=0 kB, estimate=227 kB; lsn=0/1991418, redo lsn=0/19913E0
+
+
+api-1  | 2026-12-25T17:03:24.103Z  INFO 1 --- [asetpinjam-api] [ionShutdownHook] o.s.b.w.e.tomcat.GracefulShutdown        : Commencing graceful shutdown. Waiting for active requests to complete
+api-1  | 2026-12-25T17:03:24.108Z  INFO 1 --- [asetpinjam-api] [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+api-1 exited with code 143 (restarting)
+api-1  | 
+api-1  |   .   ____          _            __ _ _
+api-1  |  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+api-1  | ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+api-1  |  \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+api-1  |   '  |____| .__|_| |_|_| |_\__, | / / / /
+api-1  |  =========|_|==============|___/=/_/_/_/
+api-1  | 
+api-1  |  :: Spring Boot ::               (v3.5.16) Watch   d Detach
+api-1  | 
+api-1  | 2026-12-25T17:03:26.022Z  INFO 1 --- [asetpinjam-api] [           main] i.a.u.a.api.AsetPinjamApplication        : Starting AsetPinjamApplication v0.1.0 using Java 21.0.13.1 with PID 1 (/app/app.jar started by root in /app)
+api-1  | 2026-12-25T17:03:26.025Z  INFO 1 --- [asetpinjam-api] [           main] i.a.u.a.api.AsetPinjamApplication        : The following 1 profile is active: "jdbc"
+api-1  | 2026-12-25T17:03:27.109Z  INFO 1 --- [asetpinjam-api] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8080 (http)
+api-1  | 2026-12-25T17:03:27.126Z  INFO 1 --- [asetpinjam-api] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+api-1  | 2026-12-25T17:03:27.126Z  INFO 1 --- [asetpinjam-api] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.55]
+api-1  | 2026-12-25T17:03:27.159Z  INFO 1 --- [asetpinjam-api] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+api-1  | 2026-12-25T17:03:27.160Z  INFO 1 --- [asetpinjam-api] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 1079 ms
+api-1  | 2026-12-25T17:03:27.820Z  INFO 1 --- [asetpinjam-api] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8080 (http) with context path '/'
+api-1  | 2026-12-25T17:03:27.848Z  INFO 1 --- [asetpinjam-api] [           main] i.a.u.a.api.AsetPinjamApplication        : Started AsetPinjamApplication in 2.377 seconds (process running for 3.138)
+api-1  | 2026-12-25T17:03:36.323Z  INFO 1 --- [asetpinjam-api] [nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+api-1  | 2026-12-25T17:03:36.323Z  INFO 1 --- [asetpinjam-api] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+api-1  | 2026-12-25T17:03:36.324Z  INFO 1 --- [asetpinjam-api] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+api-1  | 2026-12-25T17:03:37.145Z  INFO 1 --- [asetpinjam-api] [nio-8080-exec-4] o.springdoc.api.AbstractOpenApiResource  : Init duration for springdoc-openapi is: 479 ms
+db-1   | 2026-12-26 06:11:35.053 UTC [66] LOG:  checkpoint starting: time
+db-1   | 2026-12-26 06:11:35.997 UTC [66] LOG:  checkpoint complete: wrote 10 buffers (0.1%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.911 s, sync=0.014 s, total=0.945 s; sync files=9, longest=0.008 s, average=0.002 s; distance=0 kB, estimate=205 kB; lsn=0/1991808, redo lsn=0/19917D0
+db-1   | 2026-12-26 06:16:36.083 UTC [66] LOG:  checkpoint starting: time
+db-1   | 2026-12-26 06:16:36.526 UTC [66] LOG:  checkpoint complete: wrote 5 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.406 s, sync=0.010 s, total=0.444 s; sync files=5, longest=0.007 s, average=0.002 s; distance=1 kB, estimate=184 kB; lsn=0/1991C70, redo lsn=0/1991C38
+db-1   | 2026-12-26 06:21:36.607 UTC [66] LOG:  checkpoint starting: time
+db-1   | 2026-12-26 06:21:37.047 UTC [66] LOG:  checkpoint complete: wrote 5 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.407 s, sync=0.012 s, total=0.440 s; sync files=5, longest=0.009 s, average=0.003 s; distance=1 kB, estimate=166 kB; lsn=0/1992168, redo lsn=0/1992130
+db-1   | 2026-12-26 06:31:36.172 UTC [66] LOG:  checkpoint starting: time
+db-1   | 2026-12-26 06:31:36.704 UTC [66] LOG:  checkpoint complete: wrote 6 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.505 s, sync=0.011 s, total=0.532 s; sync files=6, longest=0.008 s, average=0.002 s; distance=1 kB, estimate=149 kB; lsn=0/1992900, redo lsn=0/19928C8
+db-1   | 2026-12-26 06:36:36.804 UTC [66] LOG:  checkpoint starting: time
+db-1   | 2026-12-26 06:36:37.229 UTC [66] LOG:  checkpoint complete: wrote 5 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.405 s, sync=0.007 s, total=0.425 s; sync files=5, longest=0.006 s, average=0.002 s; distance=2 kB, estimate=135 kB; lsn=0/1993358, redo lsn=0/1993320
+api-1  | 2026-12-26T06:37:20.622Z  WARN 1 --- [asetpinjam-api] [nio-8080-exec-9] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.http.converter.HttpMessageNotReadableException: JSON parse error: Cannot deserialize value of type `java.time.LocalDateTime` from String "2026-04-05T010:01:00.001Z": Failed to deserialize java.time.LocalDateTime: (java.time.format.DateTimeParseException) Text '2026-04-05T010:01:00.001' could not be parsed at index 13]
+db-1   | 2026-12-26 06:41:36.330 UTC [66] LOG:  checkpoint starting: time
+db-1   | 2026-12-26 06:41:36.557 UTC [66] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.205 s, sync=0.006 s, total=0.228 s; sync files=3, longest=0.005 s, average=0.002 s; distance=2 kB, estimate=121 kB; lsn=0/1993CE8, redo lsn=0/1993CB0
+file already closed
+
+2. 02-docker-restart-persistensi.png: `docker compose restart api` lalu `GET /api/aset` tetap menampilkan aset yang sama.
+PS D:\Semester 3\Pemrograman Berbasis Objek\Praktikum\oop-202601-250320571> docker compose restart api
+[+] restart 0/1
+ - Container oop-202601-250320571-api-1 Restarting 
+
+3. 03-uji-ps1-minggu-14-dengan-db.png: hasil `.\scripts\uji.ps1 -Minggu 14` dengan DB aktif (0 failures, 0 errors, 0 skipped).
+PS D:\Semester 3\Pemrograman Berbasis Objek\Praktikum\oop-202601-250320571> .\scripts\uji.ps1 -Minggu 14
+Menjalankan tes minggu 1 sampai 14  (groups: week1 | week2 | week3 | week4 | week5 | week6 | week7 | week8 | week9 | week10 | week11 | week12 | week13 | week14)
+[INFO] Scanning for projects...
+[INFO] Loaded 25066 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO] --------------------------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Aset-Pinjam (OOP 202601)                                                               [pom]
+[INFO] Aset-Pinjam Core (minggu 1-11)                                                         [jar]
+[INFO] Aset-Pinjam API (minggu 12-15)                                                         [jar]
+[INFO] 
+[INFO] ------------------------------< id.ac.upb:asetpinjam-parent >-------------------------------
+[INFO] Building Aset-Pinjam (OOP 202601) 0.1.0                                                [1/3]
+[INFO]   from pom.xml
+[INFO] ------------------------------------------[ pom ]-------------------------------------------
+[INFO] 
+[INFO] -------------------------------< id.ac.upb:asetpinjam-core >--------------------------------
+[INFO] Building Aset-Pinjam Core (minggu 1-11) 0.1.0                                          [2/3]
+[INFO]   from core\pom.xml
+[INFO] ------------------------------------------[ jar ]-------------------------------------------
+[INFO] Loaded 64 auto-discovered prefixes for remote repository apache.snapshots (prefixes-apache.snapshots.txt)
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ asetpinjam-core ---
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ asetpinjam-core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ asetpinjam-core ---
+[INFO] skip non existing resourceDirectory D:\Semester 3\Pemrograman Berbasis Objek\Praktikum\oop-202601-250320571\core\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ asetpinjam-core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ asetpinjam-core ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running id.ac.upb.asetpinjam.mahasiswa.AsetFactoryTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.261 s -- in id.ac.upb.asetpinjam.mahasiswa.AsetFactoryTest
+[INFO] Running id.ac.upb.asetpinjam.mahasiswa.AsumsiJadwalTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.159 s -- in id.ac.upb.asetpinjam.mahasiswa.AsumsiJadwalTest
+[INFO] Running id.ac.upb.asetpinjam.mahasiswa.AturanAmbiguMinggu14Test
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.070 s -- in id.ac.upb.asetpinjam.mahasiswa.AturanAmbiguMinggu14Test
+[INFO] Running id.ac.upb.asetpinjam.mahasiswa.BatasBentrokTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in id.ac.upb.asetpinjam.mahasiswa.BatasBentrokTest
+[INFO] Running id.ac.upb.asetpinjam.mahasiswa.DaoAsumsiTest
+[WARNING] Tests run: 3, Failures: 0, Errors: 0, Skipped: 3, Time elapsed: 0 s -- in id.ac.upb.asetpinjam.mahasiswa.DaoAsumsiTest
+[INFO] Running id.ac.upb.asetpinjam.mahasiswa.LayananDendaTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.037 s -- in id.ac.upb.asetpinjam.mahasiswa.LayananDendaTest
+[INFO] Running id.ac.upb.asetpinjam.mahasiswa.StatusDanKuotaTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in id.ac.upb.asetpinjam.mahasiswa.StatusDanKuotaTest
+[INFO] Running id.ac.upb.asetpinjam.Minggu01Test
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.040 s -- in id.ac.upb.asetpinjam.Minggu01Test
+[INFO] Running id.ac.upb.asetpinjam.Minggu02AsetTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.017 s -- in id.ac.upb.asetpinjam.Minggu02AsetTest
+[INFO] Running id.ac.upb.asetpinjam.Minggu03HierarkiTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 s -- in id.ac.upb.asetpinjam.Minggu03HierarkiTest
+[INFO] Running id.ac.upb.asetpinjam.Minggu04PolimorfismeTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in id.ac.upb.asetpinjam.Minggu04PolimorfismeTest
+[INFO] Running id.ac.upb.asetpinjam.Minggu05AbstraksiTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in id.ac.upb.asetpinjam.Minggu05AbstraksiTest
+[INFO] Running id.ac.upb.asetpinjam.Minggu06DokumenTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.031 s -- in id.ac.upb.asetpinjam.Minggu06DokumenTest
+[INFO] Running id.ac.upb.asetpinjam.Minggu07JadwalTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.024 s -- in id.ac.upb.asetpinjam.Minggu07JadwalTest
+[INFO] Running id.ac.upb.asetpinjam.Minggu09ExceptionTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.024 s -- in id.ac.upb.asetpinjam.Minggu09ExceptionTest
+[INFO] Running id.ac.upb.asetpinjam.Minggu10PatternTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.104 s -- in id.ac.upb.asetpinjam.Minggu10PatternTest
+[INFO] Running id.ac.upb.asetpinjam.Minggu11DaoTest
+[WARNING] Tests run: 10, Failures: 0, Errors: 0, Skipped: 10, Time elapsed: 0 s -- in id.ac.upb.asetpinjam.Minggu11DaoTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 97, Failures: 0, Errors: 0, Skipped: 13
+[INFO] 
+[INFO] 
+[INFO] --------------------------------< id.ac.upb:asetpinjam-api >--------------------------------
+[INFO] Building Aset-Pinjam API (minggu 12-15) 0.1.0                                          [3/3]
+[INFO]   from api\pom.xml
+[INFO] ------------------------------------------[ jar ]-------------------------------------------
+[WARNING] 1 problem was encountered while building the effective model for 'org.springdoc:springdoc-openapi-starter-webmvc-ui:jar:2.8.9' during dependency collection step for project (use -X to see details)
+[WARNING] 1 problem was encountered while building the effective model for 'org.springdoc:springdoc-openapi-starter-webmvc-api:jar:2.8.9' during dependency collection step for project (use -X to see details)
+[WARNING] 1 problem was encountered while building the effective model for 'org.springdoc:springdoc-openapi-starter-common:jar:2.8.9' during dependency collection step for project (use -X to see details)
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ asetpinjam-api ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ asetpinjam-api ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ asetpinjam-api ---
+[INFO] skip non existing resourceDirectory D:\Semester 3\Pemrograman Berbasis Objek\Praktikum\oop-202601-250320571\api\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ asetpinjam-api ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ asetpinjam-api ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ asetpinjam-api ---
+[INFO] skip non existing resourceDirectory D:\Semester 3\Pemrograman Berbasis Objek\Praktikum\oop-202601-250320571\api\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ asetpinjam-api ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ asetpinjam-api ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running id.ac.upb.asetpinjam.api.mahasiswa.HalamanTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.069 s -- in id.ac.upb.asetpinjam.api.mahasiswa.HalamanTest
+[INFO] Running id.ac.upb.asetpinjam.api.mahasiswa.JdbcRepositoryTest
+[WARNING] Tests run: 2, Failures: 0, Errors: 0, Skipped: 2, Time elapsed: 0.002 s -- in id.ac.upb.asetpinjam.api.mahasiswa.JdbcRepositoryTest
+[INFO] Running id.ac.upb.asetpinjam.api.mahasiswa.PeminjamanApiTest
+[INFO] [stdout] 23:36:32.986 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [id.ac.upb.asetpinjam.api.mahasiswa.PeminjamanApiTest]: PeminjamanApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+[INFO] [stdout] 23:36:33.159 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration id.ac.upb.asetpinjam.api.AsetPinjamApplication for test class id.ac.upb.asetpinjam.api.mahasiswa.PeminjamanApiTest
+[INFO] [stdout] 
+[INFO] [stdout]   .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+[INFO] [stdout]  :: Spring Boot ::               (v3.5.16)
+[INFO] [stdout] 
+[INFO] [stdout] 2026-12-25T23:36:33.623+07:00  INFO 23004 --- [asetpinjam-api] [           main] i.a.u.a.api.mahasiswa.PeminjamanApiTest  : Starting PeminjamanApiTest using Java 21.0.12.1 with PID 23004 (started by Faiq-DataSci in D:\Semester 3\Pemrograman Berbasis Objek\Praktikum\oop-202601-250320571\api)
+[INFO] [stdout] 2026-12-25T23:36:33.624+07:00  INFO 23004 --- [asetpinjam-api] [           main] i.a.u.a.api.mahasiswa.PeminjamanApiTest  : No active profile set, falling back to 1 default profile: "default"
+[INFO] [stdout] 2026-12-25T23:36:35.240+07:00  INFO 23004 --- [asetpinjam-api] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+[INFO] [stdout] 2026-12-25T23:36:35.240+07:00  INFO 23004 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+[INFO] [stdout] 2026-12-25T23:36:35.241+07:00  INFO 23004 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+[INFO] [stdout] 2026-12-25T23:36:35.272+07:00  INFO 23004 --- [asetpinjam-api] [           main] i.a.u.a.api.mahasiswa.PeminjamanApiTest  : Started PeminjamanApiTest in 1.949 seconds (process running for 3.616)
+[WARNING] [stderr] Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+[WARNING] [stderr] WARNING: A Java agent has been loaded dynamically (C:\Users\Faiq-DataSci\.m2\repository\net\bytebuddy\byte-buddy-agent\1.17.8\byte-buddy-agent-1.17.8.jar)
+[WARNING] [stderr] WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+[WARNING] [stderr] WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+[WARNING] [stderr] WARNING: Dynamic loading of agents will be disallowed by default in a future release
+[WARNING] [stderr] OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[INFO] [stdout] 
+[INFO] [stdout]   .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+[INFO] [stdout]  :: Spring Boot ::               (v3.5.16)
+[INFO] [stdout] 
+[INFO] [stdout] 2026-12-25T23:36:36.466+07:00  INFO 23004 --- [asetpinjam-api] [           main] i.a.u.a.api.mahasiswa.PeminjamanApiTest  : Starting PeminjamanApiTest using Java 21.0.12.1 with PID 23004 (started by Faiq-DataSci in D:\Semester 3\Pemrograman Berbasis Objek\Praktikum\oop-202601-250320571\api)
+[INFO] [stdout] 2026-12-25T23:36:36.466+07:00  INFO 23004 --- [asetpinjam-api] [           main] i.a.u.a.api.mahasiswa.PeminjamanApiTest  : No active profile set, falling back to 1 default profile: "default"
+[INFO] [stdout] 2026-12-25T23:36:36.815+07:00  INFO 23004 --- [asetpinjam-api] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+[INFO] [stdout] 2026-12-25T23:36:36.815+07:00  INFO 23004 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+[INFO] [stdout] 2026-12-25T23:36:36.816+07:00  INFO 23004 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+[INFO] [stdout] 2026-12-25T23:36:36.825+07:00  INFO 23004 --- [asetpinjam-api] [           main] i.a.u.a.api.mahasiswa.PeminjamanApiTest  : Started PeminjamanApiTest in 0.413 seconds (process running for 5.168)
+[INFO] [stdout] 
+[INFO] [stdout]   .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+[INFO] [stdout]  :: Spring Boot ::               (v3.5.16)
+[INFO] [stdout] 
+[INFO] [stdout] 2026-12-25T23:36:36.902+07:00  INFO 23004 --- [asetpinjam-api] [           main] i.a.u.a.api.mahasiswa.PeminjamanApiTest  : Starting PeminjamanApiTest using Java 21.0.12.1 with PID 23004 (started by Faiq-DataSci in D:\Semester 3\Pemrograman Berbasis Objek\Praktikum\oop-202601-250320571\api)
+[INFO] [stdout] 2026-12-25T23:36:36.902+07:00  INFO 23004 --- [asetpinjam-api] [           main] i.a.u.a.api.mahasiswa.PeminjamanApiTest  : No active profile set, falling back to 1 default profile: "default"
+[INFO] [stdout] 2026-12-25T23:36:37.192+07:00  INFO 23004 --- [asetpinjam-api] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+[INFO] [stdout] 2026-12-25T23:36:37.192+07:00  INFO 23004 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+[INFO] [stdout] 2026-12-25T23:36:37.193+07:00  INFO 23004 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+[INFO] [stdout] 2026-12-25T23:36:37.198+07:00  INFO 23004 --- [asetpinjam-api] [           main] i.a.u.a.api.mahasiswa.PeminjamanApiTest  : Started PeminjamanApiTest in 0.313 seconds (process running for 5.542)
+[INFO] [stdout] 
+[INFO] [stdout]   .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+[INFO] [stdout]  :: Spring Boot ::               (v3.5.16)
+[INFO] [stdout] 
+[INFO] [stdout] 2026-12-25T23:36:37.259+07:00  INFO 23004 --- [asetpinjam-api] [           main] i.a.u.a.api.mahasiswa.PeminjamanApiTest  : Starting PeminjamanApiTest using Java 21.0.12.1 with PID 23004 (started by Faiq-DataSci in D:\Semester 3\Pemrograman Berbasis Objek\Praktikum\oop-202601-250320571\api)
+[INFO] [stdout] 2026-12-25T23:36:37.259+07:00  INFO 23004 --- [asetpinjam-api] [           main] i.a.u.a.api.mahasiswa.PeminjamanApiTest  : No active profile set, falling back to 1 default profile: "default"
+[INFO] [stdout] 2026-12-25T23:36:37.498+07:00  INFO 23004 --- [asetpinjam-api] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+[INFO] [stdout] 2026-12-25T23:36:37.498+07:00  INFO 23004 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+[INFO] [stdout] 2026-12-25T23:36:37.500+07:00  INFO 23004 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+[INFO] [stdout] 2026-12-25T23:36:37.503+07:00  INFO 23004 --- [asetpinjam-api] [           main] i.a.u.a.api.mahasiswa.PeminjamanApiTest  : Started PeminjamanApiTest in 0.262 seconds (process running for 5.847)
+[INFO] [stdout] 
+[INFO] [stdout]   .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+[INFO] [stdout]  :: Spring Boot ::               (v3.5.16)
+[INFO] [stdout] 
+[INFO] [stdout] 2026-12-25T23:36:37.567+07:00  INFO 23004 --- [asetpinjam-api] [           main] i.a.u.a.api.mahasiswa.PeminjamanApiTest  : Starting PeminjamanApiTest using Java 21.0.12.1 with PID 23004 (started by Faiq-DataSci in D:\Semester 3\Pemrograman Berbasis Objek\Praktikum\oop-202601-250320571\api)
+[INFO] [stdout] 2026-12-25T23:36:37.567+07:00  INFO 23004 --- [asetpinjam-api] [           main] i.a.u.a.api.mahasiswa.PeminjamanApiTest  : No active profile set, falling back to 1 default profile: "default"
+[INFO] [stdout] 2026-12-25T23:36:37.969+07:00  INFO 23004 --- [asetpinjam-api] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+[INFO] [stdout] 2026-12-25T23:36:37.970+07:00  INFO 23004 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+[INFO] [stdout] 2026-12-25T23:36:37.970+07:00  INFO 23004 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+[INFO] [stdout] 2026-12-25T23:36:37.978+07:00  INFO 23004 --- [asetpinjam-api] [           main] i.a.u.a.api.mahasiswa.PeminjamanApiTest  : Started PeminjamanApiTest in 0.427 seconds (process running for 6.322)
+[INFO] [stdout] 
+[INFO] [stdout]   .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+[INFO] [stdout]  :: Spring Boot ::               (v3.5.16)
+[INFO] [stdout] 
+[INFO] [stdout] 2026-12-25T23:36:38.073+07:00  INFO 23004 --- [asetpinjam-api] [           main] i.a.u.a.api.mahasiswa.PeminjamanApiTest  : Starting PeminjamanApiTest using Java 21.0.12.1 with PID 23004 (started by Faiq-DataSci in D:\Semester 3\Pemrograman Berbasis Objek\Praktikum\oop-202601-250320571\api)
+[INFO] [stdout] 2026-12-25T23:36:38.074+07:00  INFO 23004 --- [asetpinjam-api] [           main] i.a.u.a.api.mahasiswa.PeminjamanApiTest  : No active profile set, falling back to 1 default profile: "default"
+[INFO] [stdout] 2026-12-25T23:36:38.309+07:00  INFO 23004 --- [asetpinjam-api] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+[INFO] [stdout] 2026-12-25T23:36:38.309+07:00  INFO 23004 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+[INFO] [stdout] 2026-12-25T23:36:38.310+07:00  INFO 23004 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+[INFO] [stdout] 2026-12-25T23:36:38.313+07:00  INFO 23004 --- [asetpinjam-api] [           main] i.a.u.a.api.mahasiswa.PeminjamanApiTest  : Started PeminjamanApiTest in 0.276 seconds (process running for 6.657)
+[INFO] [stdout] 
+[INFO] [stdout]   .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+[INFO] [stdout]  :: Spring Boot ::               (v3.5.16)
+[INFO] [stdout] 
+[INFO] [stdout] 2026-12-25T23:36:38.371+07:00  INFO 23004 --- [asetpinjam-api] [           main] i.a.u.a.api.mahasiswa.PeminjamanApiTest  : Starting PeminjamanApiTest using Java 21.0.12.1 with PID 23004 (started by Faiq-DataSci in D:\Semester 3\Pemrograman Berbasis Objek\Praktikum\oop-202601-250320571\api)
+[INFO] [stdout] 2026-12-25T23:36:38.372+07:00  INFO 23004 --- [asetpinjam-api] [           main] i.a.u.a.api.mahasiswa.PeminjamanApiTest  : No active profile set, falling back to 1 default profile: "default"
+[INFO] [stdout] 2026-12-25T23:36:38.558+07:00  INFO 23004 --- [asetpinjam-api] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+[INFO] [stdout] 2026-12-25T23:36:38.558+07:00  INFO 23004 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+[INFO] [stdout] 2026-12-25T23:36:38.558+07:00  INFO 23004 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+[INFO] [stdout] 2026-12-25T23:36:38.562+07:00  INFO 23004 --- [asetpinjam-api] [           main] i.a.u.a.api.mahasiswa.PeminjamanApiTest  : Started PeminjamanApiTest in 0.204 seconds (process running for 6.906)
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.866 s -- in id.ac.upb.asetpinjam.api.mahasiswa.PeminjamanApiTest
+[INFO] Running id.ac.upb.asetpinjam.api.Minggu12AsetApiTest
+[INFO] [stdout] 2026-12-25T23:36:38.620+07:00  INFO 23004 --- [asetpinjam-api] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [id.ac.upb.asetpinjam.api.Minggu12AsetApiTest]: Minggu12AsetApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+[INFO] [stdout] 2026-12-25T23:36:38.629+07:00  INFO 23004 --- [asetpinjam-api] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration id.ac.upb.asetpinjam.api.AsetPinjamApplication for test class id.ac.upb.asetpinjam.api.Minggu12AsetApiTest
+[INFO] [stdout] 
+[INFO] [stdout]   .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+[INFO] [stdout]  :: Spring Boot ::               (v3.5.16)
+[INFO] [stdout] 
+[INFO] [stdout] 2026-12-25T23:36:38.653+07:00  INFO 23004 --- [asetpinjam-api] [           main] i.a.u.a.api.Minggu12AsetApiTest          : Starting Minggu12AsetApiTest using Java 21.0.12.1 with PID 23004 (started by Faiq-DataSci in D:\Semester 3\Pemrograman Berbasis Objek\Praktikum\oop-202601-250320571\api)
+[INFO] [stdout] 2026-12-25T23:36:38.653+07:00  INFO 23004 --- [asetpinjam-api] [           main] i.a.u.a.api.Minggu12AsetApiTest          : No active profile set, falling back to 1 default profile: "default"
+[INFO] [stdout] 2026-12-25T23:36:38.845+07:00  INFO 23004 --- [asetpinjam-api] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+[INFO] [stdout] 2026-12-25T23:36:38.845+07:00  INFO 23004 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+[INFO] [stdout] 2026-12-25T23:36:38.845+07:00  INFO 23004 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+[INFO] [stdout] 2026-12-25T23:36:38.849+07:00  INFO 23004 --- [asetpinjam-api] [           main] i.a.u.a.api.Minggu12AsetApiTest          : Started Minggu12AsetApiTest in 0.215 seconds (process running for 7.193)
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.293 s -- in id.ac.upb.asetpinjam.api.Minggu12AsetApiTest
+[INFO] Running id.ac.upb.asetpinjam.api.Minggu13LanjutanApiTest
+[INFO] [stdout] 2026-12-25T23:36:38.915+07:00  INFO 23004 --- [asetpinjam-api] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [id.ac.upb.asetpinjam.api.Minggu13LanjutanApiTest]: Minggu13LanjutanApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+[INFO] [stdout] 2026-12-25T23:36:38.920+07:00  INFO 23004 --- [asetpinjam-api] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration id.ac.upb.asetpinjam.api.AsetPinjamApplication for test class id.ac.upb.asetpinjam.api.Minggu13LanjutanApiTest
+[INFO] [stdout] 2026-12-25T23:36:39.257+07:00  INFO 23004 --- [asetpinjam-api] [           main] o.springdoc.api.AbstractOpenApiResource  : Init duration for springdoc-openapi is: 326 ms
+[INFO] [stdout] 
+[INFO] [stdout]   .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+[INFO] [stdout]  :: Spring Boot ::               (v3.5.16)
+[INFO] [stdout] 
+[INFO] [stdout] 2026-12-25T23:36:39.295+07:00  INFO 23004 --- [asetpinjam-api] [           main] i.a.u.a.api.Minggu13LanjutanApiTest      : Starting Minggu13LanjutanApiTest using Java 21.0.12.1 with PID 23004 (started by Faiq-DataSci in D:\Semester 3\Pemrograman Berbasis Objek\Praktikum\oop-202601-250320571\api)
+[INFO] [stdout] 2026-12-25T23:36:39.295+07:00  INFO 23004 --- [asetpinjam-api] [           main] i.a.u.a.api.Minggu13LanjutanApiTest      : No active profile set, falling back to 1 default profile: "default"
+[INFO] [stdout] 2026-12-25T23:36:39.484+07:00  INFO 23004 --- [asetpinjam-api] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+[INFO] [stdout] 2026-12-25T23:36:39.484+07:00  INFO 23004 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+[INFO] [stdout] 2026-12-25T23:36:39.484+07:00  INFO 23004 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+[INFO] [stdout] 2026-12-25T23:36:39.489+07:00  INFO 23004 --- [asetpinjam-api] [           main] i.a.u.a.api.Minggu13LanjutanApiTest      : Started Minggu13LanjutanApiTest in 0.205 seconds (process running for 7.833)
+[INFO] [stdout] 
+[INFO] [stdout]   .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+[INFO] [stdout]  :: Spring Boot ::               (v3.5.16)
+[INFO] [stdout] 
+[INFO] [stdout] 2026-12-25T23:36:39.516+07:00  INFO 23004 --- [asetpinjam-api] [           main] i.a.u.a.api.Minggu13LanjutanApiTest      : Starting Minggu13LanjutanApiTest using Java 21.0.12.1 with PID 23004 (started by Faiq-DataSci in D:\Semester 3\Pemrograman Berbasis Objek\Praktikum\oop-202601-250320571\api)
+[INFO] [stdout] 2026-12-25T23:36:39.517+07:00  INFO 23004 --- [asetpinjam-api] [           main] i.a.u.a.api.Minggu13LanjutanApiTest      : No active profile set, falling back to 1 default profile: "default"
+[INFO] [stdout] 2026-12-25T23:36:39.688+07:00  INFO 23004 --- [asetpinjam-api] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+[INFO] [stdout] 2026-12-25T23:36:39.688+07:00  INFO 23004 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+[INFO] [stdout] 2026-12-25T23:36:39.689+07:00  INFO 23004 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+[INFO] [stdout] 2026-12-25T23:36:39.694+07:00  INFO 23004 --- [asetpinjam-api] [           main] i.a.u.a.api.Minggu13LanjutanApiTest      : Started Minggu13LanjutanApiTest in 0.191 seconds (process running for 8.038)
+[INFO] [stdout] 
+[INFO] [stdout]   .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+[INFO] [stdout]  :: Spring Boot ::               (v3.5.16)
+[INFO] [stdout] 
+[INFO] [stdout] 2026-12-25T23:36:39.728+07:00  INFO 23004 --- [asetpinjam-api] [           main] i.a.u.a.api.Minggu13LanjutanApiTest      : Starting Minggu13LanjutanApiTest using Java 21.0.12.1 with PID 23004 (started by Faiq-DataSci in D:\Semester 3\Pemrograman Berbasis Objek\Praktikum\oop-202601-250320571\api)
+[INFO] [stdout] 2026-12-25T23:36:39.728+07:00  INFO 23004 --- [asetpinjam-api] [           main] i.a.u.a.api.Minggu13LanjutanApiTest      : No active profile set, falling back to 1 default profile: "default"
+[INFO] [stdout] 2026-12-25T23:36:39.892+07:00  INFO 23004 --- [asetpinjam-api] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+[INFO] [stdout] 2026-12-25T23:36:39.892+07:00  INFO 23004 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+[INFO] [stdout] 2026-12-25T23:36:39.892+07:00  INFO 23004 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+[INFO] [stdout] 2026-12-25T23:36:39.898+07:00  INFO 23004 --- [asetpinjam-api] [           main] i.a.u.a.api.Minggu13LanjutanApiTest      : Started Minggu13LanjutanApiTest in 0.185 seconds (process running for 8.241)
+[INFO] [stdout] 
+[INFO] [stdout]   .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+[INFO] [stdout]  :: Spring Boot ::               (v3.5.16)
+[INFO] [stdout] 
+[INFO] [stdout] 2026-12-25T23:36:39.937+07:00  INFO 23004 --- [asetpinjam-api] [           main] i.a.u.a.api.Minggu13LanjutanApiTest      : Starting Minggu13LanjutanApiTest using Java 21.0.12.1 with PID 23004 (started by Faiq-DataSci in D:\Semester 3\Pemrograman Berbasis Objek\Praktikum\oop-202601-250320571\api)
+[INFO] [stdout] 2026-12-25T23:36:39.939+07:00  INFO 23004 --- [asetpinjam-api] [           main] i.a.u.a.api.Minggu13LanjutanApiTest      : No active profile set, falling back to 1 default profile: "default"
+[INFO] [stdout] 2026-12-25T23:36:40.101+07:00  INFO 23004 --- [asetpinjam-api] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+[INFO] [stdout] 2026-12-25T23:36:40.101+07:00  INFO 23004 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+[INFO] [stdout] 2026-12-25T23:36:40.101+07:00  INFO 23004 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+[INFO] [stdout] 2026-12-25T23:36:40.105+07:00  INFO 23004 --- [asetpinjam-api] [           main] i.a.u.a.api.Minggu13LanjutanApiTest      : Started Minggu13LanjutanApiTest in 0.178 seconds (process running for 8.448)
+[INFO] [stdout] 
+[INFO] [stdout]   .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+[INFO] [stdout]  :: Spring Boot ::               (v3.5.16)
+[INFO] [stdout] 
+[INFO] [stdout] 2026-12-25T23:36:40.123+07:00  INFO 23004 --- [asetpinjam-api] [           main] i.a.u.a.api.Minggu13LanjutanApiTest      : Starting Minggu13LanjutanApiTest using Java 21.0.12.1 with PID 23004 (started by Faiq-DataSci in D:\Semester 3\Pemrograman Berbasis Objek\Praktikum\oop-202601-250320571\api)
+[INFO] [stdout] 2026-12-25T23:36:40.123+07:00  INFO 23004 --- [asetpinjam-api] [           main] i.a.u.a.api.Minggu13LanjutanApiTest      : No active profile set, falling back to 1 default profile: "default"
+[INFO] [stdout] 2026-12-25T23:36:40.294+07:00  INFO 23004 --- [asetpinjam-api] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+[INFO] [stdout] 2026-12-25T23:36:40.294+07:00  INFO 23004 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+[INFO] [stdout] 2026-12-25T23:36:40.294+07:00  INFO 23004 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+[INFO] [stdout] 2026-12-25T23:36:40.297+07:00  INFO 23004 --- [asetpinjam-api] [           main] i.a.u.a.api.Minggu13LanjutanApiTest      : Started Minggu13LanjutanApiTest in 0.183 seconds (process running for 8.641)
+[INFO] [stdout] 
+[INFO] [stdout]   .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+[INFO] [stdout]  :: Spring Boot ::               (v3.5.16)
+[INFO] [stdout] 
+[INFO] [stdout] 2026-12-25T23:36:40.327+07:00  INFO 23004 --- [asetpinjam-api] [           main] i.a.u.a.api.Minggu13LanjutanApiTest      : Starting Minggu13LanjutanApiTest using Java 21.0.12.1 with PID 23004 (started by Faiq-DataSci in D:\Semester 3\Pemrograman Berbasis Objek\Praktikum\oop-202601-250320571\api)
+[INFO] [stdout] 2026-12-25T23:36:40.327+07:00  INFO 23004 --- [asetpinjam-api] [           main] i.a.u.a.api.Minggu13LanjutanApiTest      : No active profile set, falling back to 1 default profile: "default"
+[INFO] [stdout] 2026-12-25T23:36:40.491+07:00  INFO 23004 --- [asetpinjam-api] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+[INFO] [stdout] 2026-12-25T23:36:40.491+07:00  INFO 23004 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+[INFO] [stdout] 2026-12-25T23:36:40.491+07:00  INFO 23004 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+[INFO] [stdout] 2026-12-25T23:36:40.494+07:00  INFO 23004 --- [asetpinjam-api] [           main] i.a.u.a.api.Minggu13LanjutanApiTest      : Started Minggu13LanjutanApiTest in 0.182 seconds (process running for 8.838)
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.600 s -- in id.ac.upb.asetpinjam.api.Minggu13LanjutanApiTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 25, Failures: 0, Errors: 0, Skipped: 2
+[INFO] 
+[INFO] --------------------------------------------------------------------------------------------
+[INFO] Reactor Summary for Aset-Pinjam (OOP 202601) 0.1.0:
+[INFO] 
+[INFO] Aset-Pinjam (OOP 202601) ............................................... SUCCESS [  0.025 s]
+[INFO] Aset-Pinjam Core (minggu 1-11) ......................................... SUCCESS [  4.428 s]
+[INFO] Aset-Pinjam API (minggu 12-15) ......................................... SUCCESS [ 10.367 s]
+[INFO] --------------------------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] --------------------------------------------------------------------------------------------
+[INFO] Total time:  15.976 s
+[INFO] Finished at: 2026-12-25T23:36:40+07:00
+[INFO] --------------------------------------------------------------------------------------------
+PS D:\Semester 3\Pemrograman Berbasis Objek\Praktikum\oop-202601-250320571> docker compose restart api
+[+] restart 0/1
+ - Container oop-202601-250320571-api-1 Restarting                                                                                      0.6s
+PS D:\Semester 3\Pemrograman Berbasis Objek\Praktikum\oop-202601-250320571> Get-Content .env | Where-Object { $_ -match '^\s*[^#].*=' } | ForEach-Object { $k, $v = $_ -split '=', 2; [Environment]::SetEnvironmentVariable($k.Trim(), $v.Trim(), 'Process') }; .\scripts\uji.ps1 -Minggu 14
+Menjalankan tes minggu 1 sampai 14  (groups: week1 | week2 | week3 | week4 | week5 | week6 | week7 | week8 | week9 | week10 | week11 | week12 | week13 | week14)
+[INFO] Scanning for projects...
+[INFO] Loaded 25066 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO] --------------------------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Aset-Pinjam (OOP 202601)                                                               [pom]
+[INFO] Aset-Pinjam Core (minggu 1-11)                                                         [jar]
+[INFO] Aset-Pinjam API (minggu 12-15)                                                         [jar]
+[INFO] 
+[INFO] ------------------------------< id.ac.upb:asetpinjam-parent >-------------------------------
+[INFO] Building Aset-Pinjam (OOP 202601) 0.1.0                                                [1/3]
+[INFO]   from pom.xml
+[INFO] ------------------------------------------[ pom ]-------------------------------------------
+[INFO] 
+[INFO] -------------------------------< id.ac.upb:asetpinjam-core >--------------------------------
+[INFO] Building Aset-Pinjam Core (minggu 1-11) 0.1.0                                          [2/3]
+[INFO]   from core\pom.xml
+[INFO] ------------------------------------------[ jar ]-------------------------------------------
+[INFO] Loaded 64 auto-discovered prefixes for remote repository apache.snapshots (prefixes-apache.snapshots.txt)
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ asetpinjam-core ---
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ asetpinjam-core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ asetpinjam-core ---
+[INFO] skip non existing resourceDirectory D:\Semester 3\Pemrograman Berbasis Objek\Praktikum\oop-202601-250320571\core\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ asetpinjam-core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ asetpinjam-core ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running id.ac.upb.asetpinjam.mahasiswa.AsetFactoryTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.140 s -- in id.ac.upb.asetpinjam.mahasiswa.AsetFactoryTest
+[INFO] Running id.ac.upb.asetpinjam.mahasiswa.AsumsiJadwalTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.045 s -- in id.ac.upb.asetpinjam.mahasiswa.AsumsiJadwalTest
+[INFO] Running id.ac.upb.asetpinjam.mahasiswa.AturanAmbiguMinggu14Test
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.044 s -- in id.ac.upb.asetpinjam.mahasiswa.AturanAmbiguMinggu14Test
+[INFO] Running id.ac.upb.asetpinjam.mahasiswa.BatasBentrokTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in id.ac.upb.asetpinjam.mahasiswa.BatasBentrokTest
+[INFO] Running id.ac.upb.asetpinjam.mahasiswa.DaoAsumsiTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.636 s -- in id.ac.upb.asetpinjam.mahasiswa.DaoAsumsiTest
+[INFO] Running id.ac.upb.asetpinjam.mahasiswa.LayananDendaTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 s -- in id.ac.upb.asetpinjam.mahasiswa.LayananDendaTest
+[INFO] Running id.ac.upb.asetpinjam.mahasiswa.StatusDanKuotaTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.020 s -- in id.ac.upb.asetpinjam.mahasiswa.StatusDanKuotaTest
+[INFO] Running id.ac.upb.asetpinjam.Minggu01Test
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.022 s -- in id.ac.upb.asetpinjam.Minggu01Test
+[INFO] Running id.ac.upb.asetpinjam.Minggu02AsetTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.017 s -- in id.ac.upb.asetpinjam.Minggu02AsetTest
+[INFO] Running id.ac.upb.asetpinjam.Minggu03HierarkiTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in id.ac.upb.asetpinjam.Minggu03HierarkiTest
+[INFO] Running id.ac.upb.asetpinjam.Minggu04PolimorfismeTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.017 s -- in id.ac.upb.asetpinjam.Minggu04PolimorfismeTest
+[INFO] Running id.ac.upb.asetpinjam.Minggu05AbstraksiTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in id.ac.upb.asetpinjam.Minggu05AbstraksiTest
+[INFO] Running id.ac.upb.asetpinjam.Minggu06DokumenTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 s -- in id.ac.upb.asetpinjam.Minggu06DokumenTest
+[INFO] Running id.ac.upb.asetpinjam.Minggu07JadwalTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.025 s -- in id.ac.upb.asetpinjam.Minggu07JadwalTest
+[INFO] Running id.ac.upb.asetpinjam.Minggu09ExceptionTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in id.ac.upb.asetpinjam.Minggu09ExceptionTest
+[INFO] Running id.ac.upb.asetpinjam.Minggu10PatternTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.026 s -- in id.ac.upb.asetpinjam.Minggu10PatternTest
+[INFO] Running id.ac.upb.asetpinjam.Minggu11DaoTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.188 s -- in id.ac.upb.asetpinjam.Minggu11DaoTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 97, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --------------------------------< id.ac.upb:asetpinjam-api >--------------------------------
+[INFO] Building Aset-Pinjam API (minggu 12-15) 0.1.0                                          [3/3]
+[INFO]   from api\pom.xml
+[INFO] ------------------------------------------[ jar ]-------------------------------------------
+[WARNING] 1 problem was encountered while building the effective model for 'org.springdoc:springdoc-openapi-starter-webmvc-ui:jar:2.8.9' during dependency collection step for project (use -X to see details)
+[WARNING] 1 problem was encountered while building the effective model for 'org.springdoc:springdoc-openapi-starter-webmvc-api:jar:2.8.9' during dependency collection step for project (use -X to see details)
+[WARNING] 1 problem was encountered while building the effective model for 'org.springdoc:springdoc-openapi-starter-common:jar:2.8.9' during dependency collection step for project (use -X to see details)
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ asetpinjam-api ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ asetpinjam-api ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ asetpinjam-api ---
+[INFO] skip non existing resourceDirectory D:\Semester 3\Pemrograman Berbasis Objek\Praktikum\oop-202601-250320571\api\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ asetpinjam-api ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ asetpinjam-api ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running id.ac.upb.asetpinjam.api.mahasiswa.HalamanTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.064 s -- in id.ac.upb.asetpinjam.api.mahasiswa.HalamanTest
+[INFO] Running id.ac.upb.asetpinjam.api.mahasiswa.JdbcRepositoryTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.709 s -- in id.ac.upb.asetpinjam.api.mahasiswa.JdbcRepositoryTest
+[INFO] Running id.ac.upb.asetpinjam.api.mahasiswa.PeminjamanApiTest
+[INFO] [stdout] 14:27:10.103 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [id.ac.upb.asetpinjam.api.mahasiswa.PeminjamanApiTest]: PeminjamanApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+[INFO] [stdout] 14:27:10.282 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration id.ac.upb.asetpinjam.api.AsetPinjamApplication for test class id.ac.upb.asetpinjam.api.mahasiswa.PeminjamanApiTest
+[INFO] [stdout] 
+[INFO] [stdout]   .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+[INFO] [stdout]  :: Spring Boot ::               (v3.5.16)
+[INFO] [stdout] 
+[INFO] [stdout] 2026-12-26T14:27:10.822+07:00  INFO 34024 --- [asetpinjam-api] [           main] i.a.u.a.api.mahasiswa.PeminjamanApiTest  : Starting PeminjamanApiTest using Java 21.0.12.1 with PID 34024 (started by Faiq-DataSci in D:\Semester 3\Pemrograman Berbasis Objek\Praktikum\oop-202601-250320571\api)
+[INFO] [stdout] 2026-12-26T14:27:10.823+07:00  INFO 34024 --- [asetpinjam-api] [           main] i.a.u.a.api.mahasiswa.PeminjamanApiTest  : No active profile set, falling back to 1 default profile: "default"
+[INFO] [stdout] 2026-12-26T14:27:12.842+07:00  INFO 34024 --- [asetpinjam-api] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+[INFO] [stdout] 2026-12-26T14:27:12.842+07:00  INFO 34024 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+[INFO] [stdout] 2026-12-26T14:27:12.844+07:00  INFO 34024 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+[INFO] [stdout] 2026-12-26T14:27:12.891+07:00  INFO 34024 --- [asetpinjam-api] [           main] i.a.u.a.api.mahasiswa.PeminjamanApiTest  : Started PeminjamanApiTest in 2.433 seconds (process running for 4.505)
+[WARNING] [stderr] Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+[WARNING] [stderr] OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[WARNING] [stderr] WARNING: A Java agent has been loaded dynamically (C:\Users\Faiq-DataSci\.m2\repository\net\bytebuddy\byte-buddy-agent\1.17.8\byte-buddy-agent-1.17.8.jar)
+[WARNING] [stderr] WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+[WARNING] [stderr] WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+[WARNING] [stderr] WARNING: Dynamic loading of agents will be disallowed by default in a future release
+[INFO] [stdout] 
+[INFO] [stdout]   .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+[INFO] [stdout]  :: Spring Boot ::               (v3.5.16)
+[INFO] [stdout] 
+[INFO] [stdout] 2026-12-26T14:27:14.285+07:00  INFO 34024 --- [asetpinjam-api] [           main] i.a.u.a.api.mahasiswa.PeminjamanApiTest  : Starting PeminjamanApiTest using Java 21.0.12.1 with PID 34024 (started by Faiq-DataSci in D:\Semester 3\Pemrograman Berbasis Objek\Praktikum\oop-202601-250320571\api)
+[INFO] [stdout] 2026-12-26T14:27:14.285+07:00  INFO 34024 --- [asetpinjam-api] [           main] i.a.u.a.api.mahasiswa.PeminjamanApiTest  : No active profile set, falling back to 1 default profile: "default"
+[INFO] [stdout] 2026-12-26T14:27:14.650+07:00  INFO 34024 --- [asetpinjam-api] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+[INFO] [stdout] 2026-12-26T14:27:14.651+07:00  INFO 34024 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+[INFO] [stdout] 2026-12-26T14:27:14.651+07:00  INFO 34024 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+[INFO] [stdout] 2026-12-26T14:27:14.657+07:00  INFO 34024 --- [asetpinjam-api] [           main] i.a.u.a.api.mahasiswa.PeminjamanApiTest  : Started PeminjamanApiTest in 0.406 seconds (process running for 6.272)
+[INFO] [stdout] 
+[INFO] [stdout]   .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+[INFO] [stdout]  :: Spring Boot ::               (v3.5.16)
+[INFO] [stdout] 
+[INFO] [stdout] 2026-12-26T14:27:14.766+07:00  INFO 34024 --- [asetpinjam-api] [           main] i.a.u.a.api.mahasiswa.PeminjamanApiTest  : Starting PeminjamanApiTest using Java 21.0.12.1 with PID 34024 (started by Faiq-DataSci in D:\Semester 3\Pemrograman Berbasis Objek\Praktikum\oop-202601-250320571\api)
+[INFO] [stdout] 2026-12-26T14:27:14.766+07:00  INFO 34024 --- [asetpinjam-api] [           main] i.a.u.a.api.mahasiswa.PeminjamanApiTest  : No active profile set, falling back to 1 default profile: "default"
+[INFO] [stdout] 2026-12-26T14:27:15.090+07:00  INFO 34024 --- [asetpinjam-api] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+[INFO] [stdout] 2026-12-26T14:27:15.090+07:00  INFO 34024 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+[INFO] [stdout] 2026-12-26T14:27:15.091+07:00  INFO 34024 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+[INFO] [stdout] 2026-12-26T14:27:15.099+07:00  INFO 34024 --- [asetpinjam-api] [           main] i.a.u.a.api.mahasiswa.PeminjamanApiTest  : Started PeminjamanApiTest in 0.367 seconds (process running for 6.713)
+[INFO] [stdout] 
+[INFO] [stdout]   .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+[INFO] [stdout]  :: Spring Boot ::               (v3.5.16)
+[INFO] [stdout] 
+[INFO] [stdout] 2026-12-26T14:27:15.170+07:00  INFO 34024 --- [asetpinjam-api] [           main] i.a.u.a.api.mahasiswa.PeminjamanApiTest  : Starting PeminjamanApiTest using Java 21.0.12.1 with PID 34024 (started by Faiq-DataSci in D:\Semester 3\Pemrograman Berbasis Objek\Praktikum\oop-202601-250320571\api)
+[INFO] [stdout] 2026-12-26T14:27:15.170+07:00  INFO 34024 --- [asetpinjam-api] [           main] i.a.u.a.api.mahasiswa.PeminjamanApiTest  : No active profile set, falling back to 1 default profile: "default"
+[INFO] [stdout] 2026-12-26T14:27:15.456+07:00  INFO 34024 --- [asetpinjam-api] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+[INFO] [stdout] 2026-12-26T14:27:15.456+07:00  INFO 34024 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+[INFO] [stdout] 2026-12-26T14:27:15.456+07:00  INFO 34024 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+[INFO] [stdout] 2026-12-26T14:27:15.469+07:00  INFO 34024 --- [asetpinjam-api] [           main] i.a.u.a.api.mahasiswa.PeminjamanApiTest  : Started PeminjamanApiTest in 0.317 seconds (process running for 7.083)
+[INFO] [stdout] 
+[INFO] [stdout]   .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+[INFO] [stdout]  :: Spring Boot ::               (v3.5.16)
+[INFO] [stdout] 
+[INFO] [stdout] 2026-12-26T14:27:15.539+07:00  INFO 34024 --- [asetpinjam-api] [           main] i.a.u.a.api.mahasiswa.PeminjamanApiTest  : Starting PeminjamanApiTest using Java 21.0.12.1 with PID 34024 (started by Faiq-DataSci in D:\Semester 3\Pemrograman Berbasis Objek\Praktikum\oop-202601-250320571\api)
+[INFO] [stdout] 2026-12-26T14:27:15.539+07:00  INFO 34024 --- [asetpinjam-api] [           main] i.a.u.a.api.mahasiswa.PeminjamanApiTest  : No active profile set, falling back to 1 default profile: "default"
+[INFO] [stdout] 2026-12-26T14:27:15.810+07:00  INFO 34024 --- [asetpinjam-api] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+[INFO] [stdout] 2026-12-26T14:27:15.810+07:00  INFO 34024 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+[INFO] [stdout] 2026-12-26T14:27:15.810+07:00  INFO 34024 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+[INFO] [stdout] 2026-12-26T14:27:15.817+07:00  INFO 34024 --- [asetpinjam-api] [           main] i.a.u.a.api.mahasiswa.PeminjamanApiTest  : Started PeminjamanApiTest in 0.297 seconds (process running for 7.431)
+[INFO] [stdout] 
+[INFO] [stdout]   .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+[INFO] [stdout]  :: Spring Boot ::               (v3.5.16)
+[INFO] [stdout] 
+[INFO] [stdout] 2026-12-26T14:27:15.884+07:00  INFO 34024 --- [asetpinjam-api] [           main] i.a.u.a.api.mahasiswa.PeminjamanApiTest  : Starting PeminjamanApiTest using Java 21.0.12.1 with PID 34024 (started by Faiq-DataSci in D:\Semester 3\Pemrograman Berbasis Objek\Praktikum\oop-202601-250320571\api)
+[INFO] [stdout] 2026-12-26T14:27:15.884+07:00  INFO 34024 --- [asetpinjam-api] [           main] i.a.u.a.api.mahasiswa.PeminjamanApiTest  : No active profile set, falling back to 1 default profile: "default"
+[INFO] [stdout] 2026-12-26T14:27:16.117+07:00  INFO 34024 --- [asetpinjam-api] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+[INFO] [stdout] 2026-12-26T14:27:16.117+07:00  INFO 34024 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+[INFO] [stdout] 2026-12-26T14:27:16.117+07:00  INFO 34024 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+[INFO] [stdout] 2026-12-26T14:27:16.122+07:00  INFO 34024 --- [asetpinjam-api] [           main] i.a.u.a.api.mahasiswa.PeminjamanApiTest  : Started PeminjamanApiTest in 0.262 seconds (process running for 7.736)
+[INFO] [stdout] 
+[INFO] [stdout]   .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+[INFO] [stdout]  :: Spring Boot ::               (v3.5.16)
+[INFO] [stdout] 
+[INFO] [stdout] 2026-12-26T14:27:16.211+07:00  INFO 34024 --- [asetpinjam-api] [           main] i.a.u.a.api.mahasiswa.PeminjamanApiTest  : Starting PeminjamanApiTest using Java 21.0.12.1 with PID 34024 (started by Faiq-DataSci in D:\Semester 3\Pemrograman Berbasis Objek\Praktikum\oop-202601-250320571\api)
+[INFO] [stdout] 2026-12-26T14:27:16.212+07:00  INFO 34024 --- [asetpinjam-api] [           main] i.a.u.a.api.mahasiswa.PeminjamanApiTest  : No active profile set, falling back to 1 default profile: "default"
+[INFO] [stdout] 2026-12-26T14:27:16.459+07:00  INFO 34024 --- [asetpinjam-api] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+[INFO] [stdout] 2026-12-26T14:27:16.460+07:00  INFO 34024 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+[INFO] [stdout] 2026-12-26T14:27:16.460+07:00  INFO 34024 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+[INFO] [stdout] 2026-12-26T14:27:16.465+07:00  INFO 34024 --- [asetpinjam-api] [           main] i.a.u.a.api.mahasiswa.PeminjamanApiTest  : Started PeminjamanApiTest in 0.276 seconds (process running for 8.08)
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.630 s -- in id.ac.upb.asetpinjam.api.mahasiswa.PeminjamanApiTest
+[INFO] Running id.ac.upb.asetpinjam.api.Minggu12AsetApiTest
+[INFO] [stdout] 2026-12-26T14:27:16.555+07:00  INFO 34024 --- [asetpinjam-api] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [id.ac.upb.asetpinjam.api.Minggu12AsetApiTest]: Minggu12AsetApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+[INFO] [stdout] 2026-12-26T14:27:16.567+07:00  INFO 34024 --- [asetpinjam-api] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration id.ac.upb.asetpinjam.api.AsetPinjamApplication for test class id.ac.upb.asetpinjam.api.Minggu12AsetApiTest
+[INFO] [stdout] 
+[INFO] [stdout]   .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+[INFO] [stdout]  :: Spring Boot ::               (v3.5.16)
+[INFO] [stdout] 
+[INFO] [stdout] 2026-12-26T14:27:16.589+07:00  INFO 34024 --- [asetpinjam-api] [           main] i.a.u.a.api.Minggu12AsetApiTest          : Starting Minggu12AsetApiTest using Java 21.0.12.1 with PID 34024 (started by Faiq-DataSci in D:\Semester 3\Pemrograman Berbasis Objek\Praktikum\oop-202601-250320571\api)
+[INFO] [stdout] 2026-12-26T14:27:16.590+07:00  INFO 34024 --- [asetpinjam-api] [           main] i.a.u.a.api.Minggu12AsetApiTest          : No active profile set, falling back to 1 default profile: "default"
+[INFO] [stdout] 2026-12-26T14:27:16.789+07:00  INFO 34024 --- [asetpinjam-api] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+[INFO] [stdout] 2026-12-26T14:27:16.789+07:00  INFO 34024 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+[INFO] [stdout] 2026-12-26T14:27:16.789+07:00  INFO 34024 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+[INFO] [stdout] 2026-12-26T14:27:16.795+07:00  INFO 34024 --- [asetpinjam-api] [           main] i.a.u.a.api.Minggu12AsetApiTest          : Started Minggu12AsetApiTest in 0.224 seconds (process running for 8.409)
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.305 s -- in id.ac.upb.asetpinjam.api.Minggu12AsetApiTest
+[INFO] Running id.ac.upb.asetpinjam.api.Minggu13LanjutanApiTest
+[INFO] [stdout] 2026-12-26T14:27:16.861+07:00  INFO 34024 --- [asetpinjam-api] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [id.ac.upb.asetpinjam.api.Minggu13LanjutanApiTest]: Minggu13LanjutanApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+[INFO] [stdout] 2026-12-26T14:27:16.865+07:00  INFO 34024 --- [asetpinjam-api] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration id.ac.upb.asetpinjam.api.AsetPinjamApplication for test class id.ac.upb.asetpinjam.api.Minggu13LanjutanApiTest
+[INFO] [stdout] 2026-12-26T14:27:17.289+07:00  INFO 34024 --- [asetpinjam-api] [           main] o.springdoc.api.AbstractOpenApiResource  : Init duration for springdoc-openapi is: 396 ms
+[INFO] [stdout] 
+[INFO] [stdout]   .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+[INFO] [stdout]  :: Spring Boot ::               (v3.5.16)
+[INFO] [stdout] 
+[INFO] [stdout] 2026-12-26T14:27:17.348+07:00  INFO 34024 --- [asetpinjam-api] [           main] i.a.u.a.api.Minggu13LanjutanApiTest      : Starting Minggu13LanjutanApiTest using Java 21.0.12.1 with PID 34024 (started by Faiq-DataSci in D:\Semester 3\Pemrograman Berbasis Objek\Praktikum\oop-202601-250320571\api)
+[INFO] [stdout] 2026-12-26T14:27:17.348+07:00  INFO 34024 --- [asetpinjam-api] [           main] i.a.u.a.api.Minggu13LanjutanApiTest      : No active profile set, falling back to 1 default profile: "default"
+[INFO] [stdout] 2026-12-26T14:27:17.583+07:00  INFO 34024 --- [asetpinjam-api] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+[INFO] [stdout] 2026-12-26T14:27:17.583+07:00  INFO 34024 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+[INFO] [stdout] 2026-12-26T14:27:17.583+07:00  INFO 34024 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+[INFO] [stdout] 2026-12-26T14:27:17.586+07:00  INFO 34024 --- [asetpinjam-api] [           main] i.a.u.a.api.Minggu13LanjutanApiTest      : Started Minggu13LanjutanApiTest in 0.255 seconds (process running for 9.201)
+[INFO] [stdout] 
+[INFO] [stdout]   .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+[INFO] [stdout]  :: Spring Boot ::               (v3.5.16)
+[INFO] [stdout] 
+[INFO] [stdout] 2026-12-26T14:27:17.615+07:00  INFO 34024 --- [asetpinjam-api] [           main] i.a.u.a.api.Minggu13LanjutanApiTest      : Starting Minggu13LanjutanApiTest using Java 21.0.12.1 with PID 34024 (started by Faiq-DataSci in D:\Semester 3\Pemrograman Berbasis Objek\Praktikum\oop-202601-250320571\api)
+[INFO] [stdout] 2026-12-26T14:27:17.615+07:00  INFO 34024 --- [asetpinjam-api] [           main] i.a.u.a.api.Minggu13LanjutanApiTest      : No active profile set, falling back to 1 default profile: "default"
+[INFO] [stdout] 2026-12-26T14:27:17.805+07:00  INFO 34024 --- [asetpinjam-api] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+[INFO] [stdout] 2026-12-26T14:27:17.805+07:00  INFO 34024 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+[INFO] [stdout] 2026-12-26T14:27:17.806+07:00  INFO 34024 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+[INFO] [stdout] 2026-12-26T14:27:17.810+07:00  INFO 34024 --- [asetpinjam-api] [           main] i.a.u.a.api.Minggu13LanjutanApiTest      : Started Minggu13LanjutanApiTest in 0.21 seconds (process running for 9.424)
+[INFO] [stdout] 
+[INFO] [stdout]   .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+[INFO] [stdout]  :: Spring Boot ::               (v3.5.16)
+[INFO] [stdout] 
+[INFO] [stdout] 2026-12-26T14:27:17.842+07:00  INFO 34024 --- [asetpinjam-api] [           main] i.a.u.a.api.Minggu13LanjutanApiTest      : Starting Minggu13LanjutanApiTest using Java 21.0.12.1 with PID 34024 (started by Faiq-DataSci in D:\Semester 3\Pemrograman Berbasis Objek\Praktikum\oop-202601-250320571\api)
+[INFO] [stdout] 2026-12-26T14:27:17.842+07:00  INFO 34024 --- [asetpinjam-api] [           main] i.a.u.a.api.Minggu13LanjutanApiTest      : No active profile set, falling back to 1 default profile: "default"
+[INFO] [stdout] 2026-12-26T14:27:18.009+07:00  INFO 34024 --- [asetpinjam-api] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+[INFO] [stdout] 2026-12-26T14:27:18.009+07:00  INFO 34024 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+[INFO] [stdout] 2026-12-26T14:27:18.010+07:00  INFO 34024 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+[INFO] [stdout] 2026-12-26T14:27:18.016+07:00  INFO 34024 --- [asetpinjam-api] [           main] i.a.u.a.api.Minggu13LanjutanApiTest      : Started Minggu13LanjutanApiTest in 0.189 seconds (process running for 9.63)
+[INFO] [stdout] 
+[INFO] [stdout]   .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+[INFO] [stdout]  :: Spring Boot ::               (v3.5.16)
+[INFO] [stdout] 
+[INFO] [stdout] 2026-12-26T14:27:18.053+07:00  INFO 34024 --- [asetpinjam-api] [           main] i.a.u.a.api.Minggu13LanjutanApiTest      : Starting Minggu13LanjutanApiTest using Java 21.0.12.1 with PID 34024 (started by Faiq-DataSci in D:\Semester 3\Pemrograman Berbasis Objek\Praktikum\oop-202601-250320571\api)
+[INFO] [stdout] 2026-12-26T14:27:18.053+07:00  INFO 34024 --- [asetpinjam-api] [           main] i.a.u.a.api.Minggu13LanjutanApiTest      : No active profile set, falling back to 1 default profile: "default"
+[INFO] [stdout] 2026-12-26T14:27:18.285+07:00  INFO 34024 --- [asetpinjam-api] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+[INFO] [stdout] 2026-12-26T14:27:18.285+07:00  INFO 34024 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+[INFO] [stdout] 2026-12-26T14:27:18.285+07:00  INFO 34024 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+[INFO] [stdout] 2026-12-26T14:27:18.288+07:00  INFO 34024 --- [asetpinjam-api] [           main] i.a.u.a.api.Minggu13LanjutanApiTest      : Started Minggu13LanjutanApiTest in 0.25 seconds (process running for 9.902)
+[INFO] [stdout] 
+[INFO] [stdout]   .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+[INFO] [stdout]  :: Spring Boot ::               (v3.5.16)
+[INFO] [stdout] 
+[INFO] [stdout] 2026-12-26T14:27:18.309+07:00  INFO 34024 --- [asetpinjam-api] [           main] i.a.u.a.api.Minggu13LanjutanApiTest      : Starting Minggu13LanjutanApiTest using Java 21.0.12.1 with PID 34024 (started by Faiq-DataSci in D:\Semester 3\Pemrograman Berbasis Objek\Praktikum\oop-202601-250320571\api)
+[INFO] [stdout] 2026-12-26T14:27:18.309+07:00  INFO 34024 --- [asetpinjam-api] [           main] i.a.u.a.api.Minggu13LanjutanApiTest      : No active profile set, falling back to 1 default profile: "default"
+[INFO] [stdout] 2026-12-26T14:27:18.482+07:00  INFO 34024 --- [asetpinjam-api] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+[INFO] [stdout] 2026-12-26T14:27:18.482+07:00  INFO 34024 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+[INFO] [stdout] 2026-12-26T14:27:18.482+07:00  INFO 34024 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+[INFO] [stdout] 2026-12-26T14:27:18.485+07:00  INFO 34024 --- [asetpinjam-api] [           main] i.a.u.a.api.Minggu13LanjutanApiTest      : Started Minggu13LanjutanApiTest in 0.187 seconds (process running for 10.1)
+[INFO] [stdout] 
+[INFO] [stdout]   .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+[INFO] [stdout]  :: Spring Boot ::               (v3.5.16)
+[INFO] [stdout] 
+[INFO] [stdout] 2026-12-26T14:27:18.516+07:00  INFO 34024 --- [asetpinjam-api] [           main] i.a.u.a.api.Minggu13LanjutanApiTest      : Starting Minggu13LanjutanApiTest using Java 21.0.12.1 with PID 34024 (started by Faiq-DataSci in D:\Semester 3\Pemrograman Berbasis Objek\Praktikum\oop-202601-250320571\api)
+[INFO] [stdout] 2026-12-26T14:27:18.516+07:00  INFO 34024 --- [asetpinjam-api] [           main] i.a.u.a.api.Minggu13LanjutanApiTest      : No active profile set, falling back to 1 default profile: "default"
+[INFO] [stdout] 2026-12-26T14:27:18.723+07:00  INFO 34024 --- [asetpinjam-api] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+[INFO] [stdout] 2026-12-26T14:27:18.723+07:00  INFO 34024 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+[INFO] [stdout] 2026-12-26T14:27:18.724+07:00  INFO 34024 --- [asetpinjam-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+[INFO] [stdout] 2026-12-26T14:27:18.726+07:00  INFO 34024 --- [asetpinjam-api] [           main] i.a.u.a.api.Minggu13LanjutanApiTest      : Started Minggu13LanjutanApiTest in 0.224 seconds (process running for 10.341)
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.886 s -- in id.ac.upb.asetpinjam.api.Minggu13LanjutanApiTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 25, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] --------------------------------------------------------------------------------------------
+[INFO] Reactor Summary for Aset-Pinjam (OOP 202601) 0.1.0:
+[INFO] 
+[INFO] Aset-Pinjam (OOP 202601) ............................................... SUCCESS [  0.022 s]
+[INFO] Aset-Pinjam Core (minggu 1-11) ......................................... SUCCESS [  6.341 s]
+[INFO] Aset-Pinjam API (minggu 12-15) ......................................... SUCCESS [ 11.921 s]
+[INFO] --------------------------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] --------------------------------------------------------------------------------------------
+[INFO] Total time:  19.565 s
+[INFO] Finished at: 2026-12-26T14:27:18+07:00
+[INFO] --------------------------------------------------------------------------------------------
+PS D:\Semester 3\Pemrograman Berbasis Objek\Praktikum\oop-202601-250320571> 

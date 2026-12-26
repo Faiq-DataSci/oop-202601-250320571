@@ -1,34 +1,56 @@
 sequenceDiagram
     autonumber
-    actor P as Peminjam
+    actor K as Klien / Swagger UI
+    participant C as PeminjamanController
+    participant S as PeminjamanService
+    participant AR as AsetRepository / JdbcAsetDAO
+    participant PR as PeminjamanRepository / JdbcPeminjamanDAO
     participant J as JadwalPeminjaman
-    participant PJ as Peminjaman
-    participant A as Aset
+    participant DB as PostgreSQL
 
-    P->>PJ: new Peminjaman(id, peminjam, aset, mulai, selesai)
-    activate PJ
-    PJ->>PJ: validasi data dan selesai > mulai
-    PJ-->>P: objek baru, status DIAJUKAN
-    deactivate PJ
+    K->>C: POST /api/peminjaman (AjukanPeminjamanRequest)
+    activate C
+    C->>S: ajukan(permintaan)
+    activate S
 
-    P->>J: ajukan(baru)
-    activate J
+    S->>AR: cariByKode(asetKode)
+    AR->>DB: SELECT ... FROM aset WHERE kode = ?
+    DB-->>AR: data aset
+    AR-->>S: Optional<Aset>
 
-    J->>A: getJenis()
-    A-->>J: RUANG / LAPTOP / ALAT_LAB
+    alt aset tidak ada atau !bisaDipinjam()
+        S-->>C: throw AsetTidakDitemukanException / AsetTidakTersediaException
+        C-->>K: 404 / 409 KesalahanApi
+    else aset tersedia
+        S->>PR: semua()
+        PR->>DB: SELECT ... FROM peminjaman JOIN peminjam
+        DB-->>PR: daftar peminjaman
+        PR-->>S: List<Peminjaman>
 
-    J->>J: bentrok(baru)
-    alt bentrok == true
-        J-->>P: throw PeminjamanBentrokException
-    else bentrok == false
-        J->>J: hitung laptop aktif milik peminjam
-        alt jenis LAPTOP dan jumlah aktif >= kuotaLaptop
-            J-->>P: throw KuotaHabisException
-        else kuota masih tersedia
-            J->>J: tambah(baru)
-            J->>PJ: status tetap DIAJUKAN
-            J-->>P: pengajuan diterima
+        S->>J: muat daftar & ajukan(baru)
+        activate J
+        alt durasi RUANG > batasDurasiJam
+            J-->>S: throw IllegalArgumentException
+            S-->>C: teruskan
+            C-->>K: 400 KesalahanApi
+        else jadwal bentrok
+            J-->>S: throw PeminjamanBentrokException
+            S-->>C: teruskan
+            C-->>K: 409 KesalahanApi
+        else kuota laptop habis
+            J-->>S: throw KuotaHabisException
+            S-->>C: teruskan
+            C-->>K: 409 KesalahanApi
+        else valid
+            J-->>S: diterima (status DIAJUKAN)
+            deactivate J
+            S->>PR: simpan(baru)
+            PR->>DB: INSERT INTO peminjaman ...
+            DB-->>PR: ok
+            S-->>C: PeminjamanResponse
+            C-->>K: 201 Created
         end
     end
 
-    deactivate J
+    deactivate S
+    deactivate C

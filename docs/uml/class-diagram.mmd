@@ -9,7 +9,6 @@ classDiagram
             -String nama
             -StatusAset status
             -Kondisi kondisi
-            +Aset(String kode, String nama)
             +getKode() String
             +getNama() String
             +getStatus() StatusAset
@@ -22,11 +21,9 @@ classDiagram
             +hitungDenda(int hariTerlambat) long
             #hitungDenda(int hariTerlambat, int multiplier) long
         }
-        note for Aset "getJenis() dan hitungDenda(int) abstrak"
 
         class Ruang {
             -int kapasitas
-            +Ruang(String kode, String nama, int kapasitas)
             +getKapasitas() int
             +getJenis() JenisAset
             +hitungDenda(int hariTerlambat) long
@@ -35,7 +32,6 @@ classDiagram
         class Laptop {
             -String spesifikasi
             -String nomorInventaris
-            +Laptop(String kode, String nama, String spesifikasi, String nomorInventaris)
             +getSpesifikasi() String
             +getNomorInventaris() String
             +getJenis() JenisAset
@@ -45,7 +41,6 @@ classDiagram
         class AlatLab {
             -String laboratorium
             -TingkatRisiko tingkatRisiko
-            +AlatLab(String kode, String nama, String laboratorium, TingkatRisiko tingkatRisiko)
             +getLaboratorium() String
             +getTingkatRisiko() TingkatRisiko
             +getJenis() JenisAset
@@ -65,15 +60,14 @@ classDiagram
             -LocalDateTime mulai
             -LocalDateTime selesai
             -StatusPeminjaman status
-            +Peminjaman(String id, Peminjam peminjam, Aset aset, LocalDateTime mulai, LocalDateTime selesai)
-            +getId() String
-            +getPeminjam() Peminjam
-            +getAset() Aset
-            +getMulai() LocalDateTime
-            +getSelesai() LocalDateTime
-            +getStatus() StatusPeminjaman
-            +setStatusDariPenyimpanan(StatusPeminjaman status) void
+            -LocalDateTime tanggalKembali
+            -Kondisi kondisiKembali
+            -long denda
             +ubahStatus(StatusPeminjaman baru) void
+            +setStatusDariPenyimpanan(StatusPeminjaman status) void
+            +setPengembalianDariPenyimpanan(LocalDateTime, Kondisi, long) void
+            +apakahKondisiMemburuk(Kondisi, Kondisi) boolean
+            +isPembatalanMendadak(LocalDateTime) boolean
         }
 
         class StatusAset {
@@ -142,11 +136,10 @@ classDiagram
         class JadwalPeminjaman {
             -List~Peminjaman~ daftar
             -int kuotaLaptop
-            +JadwalPeminjaman(int kuotaLaptop)
-            #kuotaLaptop() int
-            #daftarMutable() List~Peminjaman~
             +tambah(Peminjaman p) void
             +bentrok(Peminjaman baru) boolean
+            +hitungLaptopAktif(String peminjamId) long
+            +batalkanJikaAsetRusak(Aset aset) List~Peminjaman~
             +semuaUrutMulai() List~Peminjaman~
             +perAset() Map~String,List~Peminjaman~~
             +hapus(String id) boolean
@@ -167,14 +160,14 @@ classDiagram
             -AturanDenda aturan
             +LayananDenda(AturanDenda aturan)
             +hitung(Aset aset, int hariTerlambat) long
+            +hitungHariTerlambat(LocalDateTime, LocalDateTime) int
         }
     }
 
     namespace id.ac.upb.asetpinjam.factory {
         class AsetFactory {
             <<utility>>
-            -AsetFactory()
-            +buat(JenisAset jenis, String kode, String nama, String... atribut) Aset
+            +buat(JenisAset, String, String, String...) Aset
         }
     }
 
@@ -197,7 +190,6 @@ classDiagram
 
         class JdbcAsetDAO {
             -Supplier~Connection~ sumberKoneksi
-            +JdbcAsetDAO(Supplier~Connection~ sumberKoneksi)
             +simpan(Aset aset) void
             +cariByKode(String kode) Optional~Aset~
             +semua() List~Aset~
@@ -208,10 +200,118 @@ classDiagram
         class JdbcPeminjamanDAO {
             -Supplier~Connection~ sumberKoneksi
             -AsetDAO asetDao
-            +JdbcPeminjamanDAO(Supplier~Connection~ sumberKoneksi, AsetDAO asetDao)
             +simpan(Peminjaman peminjaman) void
             +cariById(String id) Optional~Peminjaman~
+            +semua() List~Peminjaman~
+            +cariByPeriode(LocalDateTime, LocalDateTime) List~Peminjaman~
             +perbaruiStatus(String id, StatusPeminjaman status) boolean
+            +simpanPengembalian(String, StatusPeminjaman, LocalDateTime, Kondisi, long) boolean
+        }
+    }
+
+    namespace id.ac.upb.asetpinjam.api.aset {
+        class AsetRepository {
+            <<interface>>
+            +simpan(Aset aset) void
+            +cariByKode(String kode) Optional~Aset~
+            +semua() List~Aset~
+            +hapus(String kode) boolean
+        }
+
+        class AsetPembaruan {
+            <<interface>>
+            +perbarui(Aset aset) void
+        }
+
+        class InMemoryAsetRepository {
+            -Map~String,Aset~ data
+        }
+
+        class JdbcAsetRepository {
+            -AsetDAO dao
+        }
+
+        class AsetService {
+            -AsetRepository repository
+            +buat(AsetRequest) AsetResponse
+            +cari(String) AsetResponse
+            +cari(String, JenisAset) List~AsetResponse~
+            +semua() List~AsetResponse~
+            +perbarui(String, AsetUpdateRequest) AsetResponse
+            +simpanPerubahan(Aset) void
+            +hapus(String) void
+        }
+
+        class AsetController {
+            -AsetService service
+            +buat(AsetRequest) ResponseEntity~AsetResponse~
+            +semua(String, JenisAset) List~AsetResponse~
+            +cari(String) AsetResponse
+            +perbarui(String, AsetUpdateRequest) AsetResponse
+            +hapus(String) ResponseEntity~Void~
+        }
+    }
+
+    namespace id.ac.upb.asetpinjam.api.peminjaman {
+        class PeminjamanRepository {
+            <<interface>>
+            +simpan(Peminjaman) void
+            +cariById(String) Optional~Peminjaman~
+            +semua() List~Peminjaman~
+            +cariByPeriode(LocalDateTime, LocalDateTime) List~Peminjaman~
+            +perbaruiStatus(String, StatusPeminjaman) boolean
+            +simpanPengembalian(String, StatusPeminjaman, LocalDateTime, Kondisi, long) boolean
+        }
+
+        class InMemoryPeminjamanRepository {
+            -Map~String,Peminjaman~ data
+        }
+
+        class JdbcPeminjamanRepository {
+            -JdbcPeminjamanDAO dao
+        }
+
+        class PeminjamanService {
+            -PeminjamanRepository peminjamanRepository
+            -AsetRepository asetRepository
+            -AsetService asetService
+            +ajukan(AjukanPeminjamanRequest) PeminjamanResponse
+            +setujui(String, String) PeminjamanResponse
+            +tolak(String) PeminjamanResponse
+            +batalkan(String, BatalkanRequest) PeminjamanResponse
+            +pinjam(String) PeminjamanResponse
+            +kembalikan(String, KembalikanRequest) PeminjamanResponse
+        }
+
+        class PeminjamanController {
+            -PeminjamanService service
+            +ajukan(AjukanPeminjamanRequest) ResponseEntity~PeminjamanResponse~
+            +setujui(String, String) PeminjamanResponse
+            +tolak(String) PeminjamanResponse
+            +batalkan(String, BatalkanRequest) PeminjamanResponse
+            +pinjam(String) PeminjamanResponse
+            +kembalikan(String, KembalikanRequest) PeminjamanResponse
+        }
+    }
+
+    namespace id.ac.upb.asetpinjam.api.laporan {
+        class LaporanController {
+            -AsetRepository repository
+            -PeminjamanRepository peminjamanRepository
+            +asetPerJenis() Map~String,Long~
+            +peminjamanPerPeriode(LocalDateTime, LocalDateTime) LaporanPeminjamanResponse
+        }
+    }
+
+    namespace id.ac.upb.asetpinjam.api.error {
+        class GlobalExceptionHandler {
+            +asetTidakDitemukan(AsetTidakDitemukanException) ResponseEntity~KesalahanApi~
+            +asetSudahAda(AsetSudahAdaException) ResponseEntity~KesalahanApi~
+            +validasiGagal(MethodArgumentNotValidException) ResponseEntity~KesalahanApi~
+            +argumenTidakSah(IllegalArgumentException) ResponseEntity~KesalahanApi~
+            +peminjamanTidakDitemukan(PeminjamanTidakDitemukanException) ResponseEntity~KesalahanApi~
+            +konflikAturanBisnis(RuntimeException) ResponseEntity~KesalahanApi~
+            +gagalAksesData(DataAksesException) ResponseEntity~KesalahanApi~
         }
     }
 
@@ -219,12 +319,34 @@ classDiagram
     Aset <|-- Laptop
     Aset <|-- AlatLab
     DapatDipinjam <|.. Aset
-
     AturanDenda <|.. DendaFlat
     AturanDenda <|.. DendaProgresif
-
     AsetDAO <|.. JdbcAsetDAO
     PeminjamanDAO <|.. JdbcPeminjamanDAO
+
+    AsetRepository <|.. InMemoryAsetRepository
+    AsetRepository <|.. JdbcAsetRepository
+    AsetPembaruan <|.. JdbcAsetRepository
+    JdbcAsetRepository --> "1" AsetDAO : dao
+
+    PeminjamanRepository <|.. InMemoryPeminjamanRepository
+    PeminjamanRepository <|.. JdbcPeminjamanRepository
+    JdbcPeminjamanRepository --> "1" JdbcPeminjamanDAO : dao
+
+    AsetController --> "1" AsetService : service
+    AsetService --> "1" AsetRepository : repository
+    AsetService ..> AsetFactory : membuat aset
+    AsetService ..> KatalogAset : cari aset
+
+    PeminjamanController --> "1" PeminjamanService : service
+    PeminjamanService --> "1" PeminjamanRepository : peminjamanRepository
+    PeminjamanService --> "1" AsetRepository : asetRepository
+    PeminjamanService --> "1" AsetService : asetService
+    PeminjamanService ..> JadwalPeminjaman : validasi
+    PeminjamanService ..> LayananDenda : hitung denda
+
+    LaporanController --> "1" AsetRepository : repository
+    LaporanController --> "1" PeminjamanRepository : peminjamanRepository
 
     KatalogAset o-- "0..*" Aset : daftar
     JadwalPeminjaman o-- "0..*" Peminjaman : daftar
@@ -235,10 +357,8 @@ classDiagram
     Aset --> "1" Kondisi : kondisi
     AlatLab --> "1" TingkatRisiko : tingkatRisiko
     LayananDenda --> "1" AturanDenda : aturan
-    LayananDenda ..> Aset : hitung
     JdbcPeminjamanDAO --> "1" AsetDAO : asetDao
-    JadwalPeminjaman ..> Peminjam : periksa kuota
-    JadwalPeminjaman ..> JenisAset : cek jenis laptop
     AsetFactory ..> Aset : membuat
     AsetFactory ..> JenisAset : jenis
-    KatalogAset ..> JenisAset : filter
+    GlobalExceptionHandler ..> AsetController
+    GlobalExceptionHandler ..> PeminjamanController

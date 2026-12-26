@@ -42,6 +42,46 @@ Salin setiap pertanyaan ambigu (nomor 1 sampai 7) ke sini dan jawab. Contoh:
 - Dampak ke kode: `JadwalPeminjaman.bentrok(Peminjaman)` mengabaikan data peminjaman yang berstatus `DITOLAK` atau `DIBATALKAN`.
 - Tes yang membuktikan: `StatusDanKuotaTest.peminjamanDitolakAtauDibatalkanTidakBentrok`.
 
+## A-09: pembulatan keterlambatan parsial (aturan ambigu no. 2)
+
+- Pertanyaan: Bagaimana denda dihitung bila terlambat 1 menit atau 25 jam? (Sistem hanya mengenal hari bulat pada `hitungDenda`.)
+- Keputusan: Dibulatkan ke atas (*ceiling*) per blok 24 jam penuh (`((detik - 1) / 86_400) + 1`). Terlambat 1 menit = 1 hari, tepat 24 jam = 1 hari, 25 jam = 2 hari; tepat waktu atau lebih awal = 0 hari.
+- Alasan: Menjaga kepastian agar keterlambatan sekecil apa pun tetap tercatat dan mendorong kedisiplinan pengembalian. Rumus murni bilangan bulat menghindari kesalahan pembulatan floating-point.
+- Dampak ke kode: `LayananDenda.hitungHariTerlambat(LocalDateTime, LocalDateTime)` yang dipanggil oleh `PeminjamanService.kembalikan(...)`.
+- Tes yang membuktikan: `AturanAmbiguMinggu14Test.terlambatParsialDibulatkanKeAtas`.
+
+## A-10: peminjaman berulang aset sama di hari yang sama (aturan ambigu no. 3)
+
+- Pertanyaan: Bolehkah satu peminjam meminjam aset yang sama dua kali pada hari yang sama?
+- Keputusan: Boleh, selama rentang waktunya tidak bentrok dan tetap mematuhi batas durasi ruang serta kuota laptop.
+- Alasan: Penggunaan kampus wajar terjadi dalam dua sesi terpisah pada hari yang sama (mis. kuliah pagi 08:00-10:00 dan rapat sore 13:00-15:00). Pembatasan cukup berdasar bentrok waktu, bukan tanggal kalender.
+- Dampak ke kode: `JadwalPeminjaman.ajukan(Peminjaman)` hanya memeriksa bentrok rentang waktu, batas durasi ruang, dan kuota laptop tanpa membatasi kombinasi `(peminjam, aset, tanggal)`.
+- Tes yang membuktikan: `AturanAmbiguMinggu14Test.peminjamSamaBolehMeminjamAsetSamaDuaKaliDiHariYangSamaJikaTidakBentrok`.
+
+## A-11: tanggung jawab kerusakan tanpa saksi (aturan ambigu no. 4)
+
+- Pertanyaan: Siapa menanggung biaya bila kondisi aset saat kembali lebih buruk dan tidak ada saksi?
+- Keputusan: Peminjam terakhir yang tercatat pada transaksi serah terima menanggung biaya kerusakan. Jika kondisi kembali `RUSAK_BERAT`, status aset diubah menjadi `RUSAK`; selain itu status kembali `TERSEDIA` dengan kondisi terbaru tercatat.
+- Alasan: Kondisi awal tercatat saat serah terima menjadi acuan yang paling adil dan dapat diaudit saat tidak ada saksi.
+- Dampak ke kode: `Peminjaman.apakahKondisiMemburuk(Kondisi, Kondisi)` (urutan tingkat keparahan eksplisit `BAIK < RUSAK_RINGAN < RUSAK_BERAT`), `PeminjamanService.kembalikan(...)`, dan field `peminjamMenanggungBiaya` pada `PeminjamanResponse`.
+- Tes yang membuktikan: `AturanAmbiguMinggu14Test.kondisiKembaliLebihBurukMenandaiTanggungJawabPeminjam`, `PeminjamanApiTest.fr5Fr6Fr7PengembalianDendaProgresifDanLaporanPeriode`.
+
+## A-12: pengajuan DISETUJUI saat aset rusak sebelum serah terima (aturan ambigu no. 5)
+
+- Pertanyaan: Apa yang terjadi pada pengajuan yang sudah disetujui bila aset dinyatakan rusak sebelum serah terima?
+- Keputusan: Serah terima ditolak (HTTP 409) dan peminjaman berstatus `DISETUJUI` dibatalkan otomatis menjadi `DIBATALKAN`.
+- Alasan: Aturan pasti melarang peminjaman aset berstatus `RUSAK` atau berkondisi `RUSAK_BERAT`. Membatalkan otomatis mencegah jadwal terkunci dan membebaskan kuota laptop peminjam.
+- Dampak ke kode: `JadwalPeminjaman.batalkanJikaAsetRusak(Aset)` dan pengecekan `asetRusak` di `PeminjamanService.pinjam(String)`.
+- Tes yang membuktikan: `AturanAmbiguMinggu14Test.pengajuanDisetujuiDibatalkanSaatAsetRusakSebelumSerahTerima`, `PeminjamanApiTest.fr5A12AsetRusakSebelumSerahTerimaMembatalkanOtomatis`.
+
+## A-13: pembatalan mendadak dan transisi DIAJUKAN ke DIBATALKAN (aturan ambigu no. 6)
+
+- Pertanyaan: Apakah pembatalan mendadak (kurang dari 1 jam sebelum mulai) dikenai sanksi? Bolehkah `DIAJUKAN` langsung `DIBATALKAN`?
+- Keputusan: Pembatalan kurang dari 1 jam sebelum waktu mulai tidak dikenai denda uang, tetapi ditandai `pembatalanMendadak = true` sebagai catatan riwayat (tepat 1 jam sebelum mulai belum dianggap mendadak). Status `DIAJUKAN` tidak boleh langsung `DIBATALKAN`; untuk membatalkannya petugas harus memakai `DITOLAK`.
+- Alasan: Konsisten dengan tabel perpindahan status aturan pasti (`DIAJUKAN -> DISETUJUI, DITOLAK`; `DISETUJUI -> DIPINJAM, DIBATALKAN`) dan menjaga kesederhanaan aturan denda agar hanya berlaku pada keterlambatan pengembalian.
+- Dampak ke kode: `Peminjaman.ubahStatus(StatusPeminjaman)` tetap menolak `DIAJUKAN -> DIBATALKAN`; `Peminjaman.isPembatalanMendadak(LocalDateTime)` dan `PeminjamanService.batalkan(String, BatalkanRequest)`.
+- Tes yang membuktikan: `AturanAmbiguMinggu14Test.diajukanTidakBolehLangsungDibatalkan`, `AturanAmbiguMinggu14Test.pembatalanKurangDariSatuJamDitandaiMendadakTanpaDenda`, `PeminjamanApiTest.a13AturanPembatalanApi`.
+
 ## Asumsi lain
 
 Tambahkan di sini keputusan lain yang Anda ambil: rumus denda progresif, perubahan skema database, format error API, dan seterusnya.
@@ -85,3 +125,25 @@ Tambahkan di sini keputusan lain yang Anda ambil: rumus denda progresif, perubah
 - Alasan: `kapasitas` hanya bermakna untuk `RUANG`, sedangkan `spesifikasi`/`nomorInventaris` untuk `LAPTOP` dan `laboratorium`/`tingkatRisiko` untuk `ALAT_LAB`. Jika atribut kondisional diberi `@NotNull` di level field, request jenis lain akan ikut ditolak. Validasi kondisional lewat anotasi kustom akan menduplikasi aturan yang sudah ada di modul `core`.
 - Dampak ke kode: `AsetRequest`, `AsetController.buat` (memakai `@Valid`), dan `GlobalExceptionHandler` (handler `MethodArgumentNotValidException` dan `IllegalArgumentException`).
 - Tes yang membuktikan: `Minggu13LanjutanApiTest.kodeKosongDitolakDenganPesanPerField`, `Minggu13LanjutanApiTest.jenisKosongDitolakDenganPesanPerField`, `Minggu13LanjutanApiTest.aturanDomainYangDilanggarMenjadi400`.
+
+## A-14: batas durasi peminjaman ruang sesuai varian NIM
+
+- Pertanyaan: di mana batas durasi peminjaman ruang (`Varian.aktif().batasDurasiJam`, yaitu 6 jam untuk NIM `250320571`) diperiksa?
+- Keputusan: diperiksa langsung di `JadwalPeminjaman.ajukan(Peminjaman)` hanya untuk `JenisAset.RUANG`. Durasi tepat sama dengan batas (6 jam) diperbolehkan; lebih dari batas ditolak dengan `IllegalArgumentException` (HTTP 400 di API).
+- Alasan: menempatkan aturan di `core` membuat baik pemanggil modul `core` maupun `PeminjamanService` di `api` mematuhi batas yang sama tanpa duplikasi logika.
+- Dampak ke kode: `JadwalPeminjaman.ajukan(Peminjaman)`.
+- Tes yang membuktikan: `AturanAmbiguMinggu14Test.durasiRuangMelebihiBatasVarianDitolakSedangkanTepatBatasDiterima`, `PeminjamanApiTest.fr2Fr3BentrokDanBatasDurasiRuangDitolak`.
+
+## A-15: integrasi profil `jdbc`, perubahan skema SQL, dan pemetaan error API minggu 14
+
+- Pertanyaan: bagaimana menyambungkan API ke PostgreSQL tanpa merusak tes Minggu 12-13, dan bagaimana menyimpan hasil pengembalian?
+- Keputusan:
+  - `JdbcAsetRepository` (membungkus `JdbcAsetDAO`) dan `JdbcPeminjamanRepository` (membungkus `JdbcPeminjamanDAO`) memakai `@Profile("jdbc")` dan `@Primary`, sehingga profil default (tes otomatis Minggu 12-13 dan `PeminjamanApiTest`) tetap memakai repositori in-memory sedangkan Docker Compose memakai `SPRING_PROFILES_ACTIVE=jdbc`.
+  - Interface `AsetRepository` dan `InMemoryAsetRepository` bawaan dosen tidak diubah; pembaruan aset ditangani lewat interface terpisah `AsetPembaruan`.
+  - `sql/schema.sql` ditambah 3 kolom kompatibel mundur pada tabel `peminjaman`: `tanggal_kembali TIMESTAMP`, `kondisi_kembali VARCHAR(20)`, dan `denda BIGINT NOT NULL DEFAULT 0`. Untuk volume Docker lama yang sudah pernah diinisialisasi sebelum perubahan ini, jalankan `docker compose down -v` lalu `docker compose up --build`.
+  - Laporan per periode (`GET /api/laporan/peminjaman`) memfilter berdasarkan kolom `mulai` dalam rentang `[mulai, selesai]` inklusif.
+  - `GlobalExceptionHandler` memetakan `PeminjamanTidakDitemukanException` -> `404`, konflik aturan bisnis (`PeminjamanBentrokException`, `KuotaHabisException`, `StatusTidakSahException`, `AsetTidakTersediaException`) -> `409`, dan `DataAksesException` -> `409` untuk SQLState `23505` atau `500` untuk error DB lainnya.
+  - Persetujuan `FR-4`: bila query param `peran` dikirim pada `POST /api/peminjaman/{id}/setujui`, `RUANG`/`LAPTOP` menerima `ADMIN`/`PETUGAS`, `ALAT_LAB` risiko `TINGGI` wajib `KEPALA_LAB`/`ADMIN`, dan risiko lain menerima `KEPALA_LAB`/`ADMIN`/`PETUGAS`.
+- Alasan: seluruh kontrak dosen tetap utuh, tes lama tetap hijau, dan seluruh alur FR-1 sampai FR-7 berjalan konsisten baik secara in-memory maupun dengan PostgreSQL.
+- Dampak ke kode: `JdbcAsetRepository`, `AsetPembaruan`, `JdbcPeminjamanRepository`, `PeminjamanService`, `PeminjamanController`, `LaporanController`, `GlobalExceptionHandler`, `JdbcPeminjamanDAO`, `sql/schema.sql`, `Dockerfile`, `docker-compose.yml`.
+- Tes yang membuktikan: `JdbcRepositoryTest`, `PeminjamanApiTest`, `Minggu11DaoTest`, `Minggu12AsetApiTest`, `Minggu13LanjutanApiTest`.
