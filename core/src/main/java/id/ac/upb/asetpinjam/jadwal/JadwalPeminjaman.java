@@ -1,10 +1,13 @@
 package id.ac.upb.asetpinjam.jadwal;
 
+import id.ac.upb.asetpinjam.config.Varian;
 import id.ac.upb.asetpinjam.exception.KuotaHabisException;
 import id.ac.upb.asetpinjam.exception.PeminjamanBentrokException;
+import id.ac.upb.asetpinjam.model.Aset;
 import id.ac.upb.asetpinjam.model.JenisAset;
 import id.ac.upb.asetpinjam.model.Peminjaman;
 import id.ac.upb.asetpinjam.model.StatusPeminjaman;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -84,26 +87,59 @@ public class JadwalPeminjaman {
     }
 
     /**
+     * Hitung jumlah peminjaman laptop aktif (DISETUJUI atau DIPINJAM) milik peminjam.
+     */
+    public long hitungLaptopAktif(String peminjamId) {
+        return daftar.stream()
+                .filter(p -> p.getPeminjam().id().equals(peminjamId))
+                .filter(p -> p.getAset().getJenis() == JenisAset.LAPTOP)
+                .filter(p -> p.getStatus() == StatusPeminjaman.DISETUJUI || p.getStatus() == StatusPeminjaman.DIPINJAM)
+                .count();
+    }
+
+    /**
+     * Batalkan semua peminjaman berstatus DISETUJUI untuk aset yang tidak lagi bisa dipinjam (asumsi A-12).
+     */
+    public List<Peminjaman> batalkanJikaAsetRusak(Aset aset) {
+        if (aset == null) {
+            throw new IllegalArgumentException("aset tidak boleh null");
+        }
+        if (aset.bisaDipinjam()) {
+            return List.of();
+        }
+        List<Peminjaman> dibatalkan = new ArrayList<>();
+        for (Peminjaman p : daftar) {
+            if (p.getAset().getKode().equals(aset.getKode())
+                    && p.getStatus() == StatusPeminjaman.DISETUJUI) {
+                p.ubahStatus(StatusPeminjaman.DIBATALKAN);
+                dibatalkan.add(p);
+            }
+        }
+        return dibatalkan;
+    }
+
+    /**
      * Periksa lalu tambahkan pengajuan peminjaman baru.
      * Bentrok: melempar PeminjamanBentrokException dan jadwal tidak berubah.
+     * Durasi ruang melebihi batas varian: melempar IllegalArgumentException.
      * Kuota laptop habis: melempar KuotaHabisException dan jadwal tidak berubah.
      */
     public void ajukan(Peminjaman baru) {
         if (baru == null) {
             throw new IllegalArgumentException("peminjaman tidak boleh null");
         }
+        if (baru.getAset().getJenis() == JenisAset.RUANG) {
+            int batasJam = Varian.aktif().batasDurasiJam;
+            if (Duration.between(baru.getMulai(), baru.getSelesai()).compareTo(Duration.ofHours(batasJam)) > 0) {
+                throw new IllegalArgumentException("Durasi peminjaman ruang maksimal " + batasJam + " jam");
+            }
+        }
         if (bentrok(baru)) {
             throw new PeminjamanBentrokException(baru.getAset().getKode());
         }
-        if (baru.getAset().getJenis() == JenisAset.LAPTOP) {
-            long laptopAktif = daftar.stream()
-                    .filter(p -> p.getPeminjam().id().equals(baru.getPeminjam().id()))
-                    .filter(p -> p.getAset().getJenis() == JenisAset.LAPTOP)
-                    .filter(p -> p.getStatus() == StatusPeminjaman.DISETUJUI || p.getStatus() == StatusPeminjaman.DIPINJAM)
-                    .count();
-            if (laptopAktif >= kuotaLaptop) {
-                throw new KuotaHabisException(baru.getPeminjam().id(), kuotaLaptop);
-            }
+        if (baru.getAset().getJenis() == JenisAset.LAPTOP
+                && hitungLaptopAktif(baru.getPeminjam().id()) >= kuotaLaptop) {
+            throw new KuotaHabisException(baru.getPeminjam().id(), kuotaLaptop);
         }
         tambah(baru);
     }
