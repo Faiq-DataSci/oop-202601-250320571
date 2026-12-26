@@ -1,7 +1,9 @@
 package id.ac.upb.asetpinjam.api.aset;
 
 import id.ac.upb.asetpinjam.factory.AsetFactory;
+import id.ac.upb.asetpinjam.katalog.KatalogAset;
 import id.ac.upb.asetpinjam.model.Aset;
+import id.ac.upb.asetpinjam.model.JenisAset;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
@@ -46,6 +48,40 @@ public class AsetService {
         return repository.semua().stream()
                 .map(AsetResponse::dari)
                 .toList();
+    }
+
+    /** Cari aset berdasarkan kata kunci nama dan/atau jenis memakai KatalogAset dari modul core (FR-1). */
+    public List<AsetResponse> cari(String kata, JenisAset jenis) {
+        KatalogAset katalog = new KatalogAset();
+        repository.semua().forEach(katalog::tambah);
+        List<Aset> hasil = jenis == null ? katalog.cari(kata) : katalog.cari(kata, jenis);
+        return hasil.stream()
+                .map(AsetResponse::dari)
+                .toList();
+    }
+
+    /** Perbarui nama, status, dan kondisi aset yang sudah ada (FR-1). */
+    public AsetResponse perbarui(String kode, AsetUpdateRequest permintaan) {
+        Aset aset = repository.cariByKode(kode)
+                .orElseThrow(() -> new AsetTidakDitemukanException(kode));
+        aset.setNama(permintaan.nama());
+        if (permintaan.status() != null) {
+            aset.setStatus(permintaan.status());
+        }
+        if (permintaan.kondisi() != null) {
+            aset.setKondisi(permintaan.kondisi());
+        }
+        simpanPerubahan(aset);
+        return AsetResponse.dari(aset);
+    }
+
+    /** Simpan perubahan status/kondisi/nama aset tanpa melanggar kontrak insert-only di JdbcAsetDAO. */
+    public void simpanPerubahan(Aset aset) {
+        if (repository instanceof AsetPembaruan pembaruan) {
+            pembaruan.perbarui(aset);
+        } else {
+            repository.simpan(aset);
+        }
     }
 
     /** Hapus aset; tidak ketemu melempar AsetTidakDitemukanException. */

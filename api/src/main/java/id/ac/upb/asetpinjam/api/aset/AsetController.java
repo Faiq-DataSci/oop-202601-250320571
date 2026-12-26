@@ -1,5 +1,6 @@
 package id.ac.upb.asetpinjam.api.aset;
 
+import id.ac.upb.asetpinjam.model.JenisAset;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -8,8 +9,10 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -37,13 +40,25 @@ public class AsetController {
     }
 
     @GetMapping
-    public List<AsetResponse> semua() {
-        return service.semua();
+    public List<AsetResponse> semua(
+            @RequestParam(required = false) String q,
+            @RequestParam(required = false) JenisAset jenis) {
+        if ((q == null || q.isBlank()) && jenis == null) {
+            return service.semua();
+        }
+        return service.cari(q, jenis);
     }
 
     @GetMapping("/{kode}")
     public AsetResponse cari(@PathVariable String kode) {
         return service.cari(kode);
+    }
+
+    @PutMapping("/{kode}")
+    public AsetResponse perbarui(
+            @PathVariable String kode,
+            @Valid @RequestBody AsetUpdateRequest permintaan) {
+        return service.perbarui(kode, permintaan);
     }
 
     @DeleteMapping("/{kode}")
